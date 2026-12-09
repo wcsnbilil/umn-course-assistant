@@ -110,6 +110,14 @@ python scripts/run_eval.py --mode hybrid --runs 3
 
 用哪个模型由 `.env` 决定。结果按"模型 × 模式"写进 `results/summary.md`。
 
+启动 HTTP 接口（FastAPI，和网站共用 `src/` 里的代码）：
+
+```powershell
+uvicorn api:app --reload
+```
+
+打开 http://127.0.0.1:8000/docs 看接口文档并在线试。接口有：`GET /health`、`GET /courses`、`GET /courses/{code}`、`GET /courses/{code}/prereqs`、`POST /eligible`、`POST /ask`、`POST /schedule`。`/schedule` 只用规则解析一句话，不调 LLM。输入由 Pydantic 校验，格式不对返回 422。
+
 部署到 Streamlit Community Cloud：入口文件选 `app.py`，Python 选 3.12，在 Secrets 里填 `LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL`（可选 `COUNTER_REST_URL`、`COUNTER_REST_TOKEN`）。第一次启动会下载约 65 MB 的向量模型，本地测约 6 秒。
 
 想重新抓数据时（约 30–40 分钟）：
@@ -244,6 +252,7 @@ src/
 scripts/             抓取、建库、建索引、评测
 eval/                评测题
 results/             评测结果（最新一轮在根目录，旧轮次在 v1-v5）
-tests/               单元测试（55 个）
+tests/               单元测试（66 个）
 app.py               Streamlit 页面
+api.py               FastAPI 接口
 ```

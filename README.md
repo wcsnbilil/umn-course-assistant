@@ -20,6 +20,7 @@ Picking courses at UMN is slow. The information is spread across the course cata
 - **Builds a weekly schedule.** Students describe what they want, such as "no classes on Friday, nothing before 10 AM". The assistant suggests several weekly schedules with no time conflicts, using real Spring 2027 class times.
 - **Course catalog.** Browse 493 courses and see what each course requires and what it unlocks next.
 - **Professor page.** See who teaches what this semester, with links to Rate My Professors and Gopher Grades.
+- **REST API.** The same features are available as a JSON API built with FastAPI, so other apps can use them.
 
 ## Results
 
@@ -42,12 +43,12 @@ All wrong answers were cases where the assistant could not find the information 
 - **Data:** Public UMN data only. No logins. It follows each site's rules for automated access and waits at least 2 seconds between page requests.
 - **Privacy:** It only counts how many questions are asked per day. It does not store questions or personal information.
 - **Rate My Professors and Gopher Grades:** Links only. No data is copied from these sites.
-- **Quality checks:** 55 automated tests.
+- **Quality checks:** 66 automated tests.
 - **Interface language:** The website menus are in Chinese. Questions can be asked in English or Chinese, and it answers in the same language.
 
 ## Skills shown
 
-Python, large language model (LLM) applications, retrieval-augmented generation (RAG), search and ranking, evaluation design, web scraping, SQLite, Streamlit, and cloud deployment.
+Python, large language model (LLM) applications, retrieval-augmented generation (RAG), search and ranking, evaluation design, web scraping, SQLite, FastAPI (REST API), Streamlit, and cloud deployment.
 
 ---
 
@@ -147,15 +148,45 @@ python -m pytest -q                                   # tests, no network or LLM
 python scripts/run_eval.py --mode hybrid --runs 3     # evaluation
 ```
 
+### REST API (FastAPI)
+
+The API uses the same code as the website. Start it locally:
+
+```powershell
+uvicorn api:app --reload
+```
+
+Interactive docs are at http://127.0.0.1:8000/docs.
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/health` | Status, course count, term |
+| GET | `/courses?subject=CSCI&q=data` | Search the catalog |
+| GET | `/courses/{code}` | Course details, prerequisites, courses it unlocks, sections this term |
+| GET | `/courses/{code}/prereqs` | Prerequisite text and parsed and/or tree |
+| POST | `/eligible` | Given completed courses, list courses you can take |
+| POST | `/ask` | Ask a question; answer comes with sources |
+| POST | `/schedule` | Build conflict-free weekly schedules |
+
+Example:
+
+```powershell
+Invoke-RestMethod -Method Post http://127.0.0.1:8000/schedule -ContentType application/json `
+  -Body '{"text": "CSCI 4041 and 4061, no class on Friday, after 10am"}'
+```
+
+Course codes work with or without a space (`CSCI4041` or `CSCI 4041`). `/ask` needs an LLM configured in `.env`, except for prerequisite and eligibility questions, which code answers directly. `/schedule` parses `text` with rules only and never calls the LLM. Inputs are validated by Pydantic; bad input returns 422.
+
 ### Project layout
 
 ```
 app.py          Streamlit entry point and sidebar
+api.py          FastAPI app (REST API)
 views/          Pages: chat, catalog, course, schedule, professors, eval
 src/            Router, prerequisite parser, search, LLM client, scheduler
 scripts/        Scraping, database and index building, evaluation
 eval/           100 test questions
 results/        Evaluation results (latest at top level, older rounds in v1-v5)
-tests/          55 unit tests
+tests/          66 unit tests
 data/           courses.db, search index, sections.json
 ```
