@@ -1,0 +1,8 @@
+{"id": "p1", "type": "prereq", "question": "What are the prerequisites for CSCI 4041?", "gold_courses": ["CSCI 4041"], "gold_answer_keywords": ["CSCI 2011"]}
+{"id": "p2", "type": "prereq", "question": "CSCI 4061 的先修课是什么？", "gold_courses": ["CSCI 4061"], "gold_answer_keywords": ["CSCI 2021"]}
+{"id": "e1", "type": "eligible", "question": "我修完了 CSCI 1933 和 CSCI 2011，可以选哪些 4 字头的 CSCI 课？", "gold_courses": ["CSCI 4041"], "gold_answer_keywords": ["可以选"]}
+{"id": "e2", "type": "eligible", "question": "I took CSCI 2021 and CSCI 2041. Can I take CSCI 4061?", "gold_courses": ["CSCI 4061"], "gold_answer_keywords": ["maybe"]}
+{"id": "r1", "type": "requirement", "question": "How many credits of upper-division electives does the CS BS require?", "gold_courses": [], "gold_answer_keywords": ["23"]}
+{"id": "d1", "type": "description", "question": "Which CSCI course teaches computer vision?", "gold_courses": ["CSCI 5561"], "gold_answer_keywords": []}
+{"id": "u1", "type": "unanswerable", "question": "Who is teaching CSCI 4041 next semester?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u2", "type": "unanswerable", "question": "What is the best pizza place near campus?", "gold_courses": [], "gold_answer_keywords": []}
