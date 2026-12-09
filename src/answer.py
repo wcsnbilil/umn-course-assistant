@@ -188,7 +188,7 @@ def _search_context(question: str, mode: str, codes: list[str], k: int = 5) -> t
     return (ctx if ctx.sources else None), hits
 
 
-def answer(question: str, mode: str = "hybrid_rerank") -> Answer:
+def answer(question: str, mode: str = "hybrid") -> Answer:
     r = route(question)
     ctx = None
     if r.intent == "eligible" and (r.completed or r.targets):
