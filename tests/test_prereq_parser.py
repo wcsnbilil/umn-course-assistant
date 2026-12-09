@@ -69,6 +69,52 @@ def test_empty():
     assert evaluate(r.tree, set()) is True
 
 
+# ---- 下面 5 条是 UMN 目录里的真实原文（2027 春季数据），解析结果已人工核对 ----
+
+def test_real_csci4061_semicolon_is_top_level_and():
+    text = ("2021 or EE 2361; CS upper div, CompE upper div., EE upper div., EE grad, ITI upper div., "
+            "or dept. permission; no cr for grads in CSci.")
+    r = parse_prereq(text, default_subject="CSCI")
+    assert r.tree["op"] == "and"
+    assert r.tree["args"][0] == {"op": "or", "args": [{"course": "CSCI 2021"}, {"course": "EE 2361"}]}
+    assert courses_in(r.tree) == ["CSCI 2021", "EE 2361"]
+    # 修了 2021 还要满足"高年级"等条件，代码判断不了 -> None（可能能选）
+    assert evaluate(r.tree, {"CSCI 2021"}) is None
+    assert evaluate(r.tree, set()) is False
+
+
+def test_real_csci2033_subject_before_bracket():
+    r = parse_prereq("CSCI [1103 OR 1113 OR 1133] & MATH [1271 OR 1371 OR 1571H]", default_subject="CSCI")
+    assert to_text(r.tree) == "(CSCI 1103 OR CSCI 1113 OR CSCI 1133) AND (MATH 1271 OR MATH 1371 OR MATH 1571H)"
+    assert r.warnings == []
+
+
+def test_real_csci5304_lowercase_compact_codes():
+    r = parse_prereq("csci2033 or math2142 or math2243 or math2373 or math4242", default_subject="CSCI")
+    assert courses_in(r.tree) == ["CSCI 2033", "MATH 2142", "MATH 2243", "MATH 2373", "MATH 4242"]
+    assert r.tree["op"] == "or"
+
+
+def test_real_csci5105_bare_numbers_use_own_subject():
+    r = parse_prereq("4061 or 5103 or instr consent", default_subject="CSCI")
+    assert to_text(r.tree) == "CSCI 4061 OR CSCI 5103 OR instr consent"
+    assert evaluate(r.tree, {"CSCI 4061"}) is True
+    assert evaluate(r.tree, set()) is None
+
+
+def test_real_math4653_recommended_is_not_required():
+    r = parse_prereq("[2263 or 2374 or 2573]; [2283 or 2574 or 3283] recommended", default_subject="MATH")
+    assert courses_in(r.tree) == ["MATH 2263", "MATH 2374", "MATH 2573"]
+    assert evaluate(r.tree, {"MATH 2263"}) is True
+
+
+def test_unparseable_text_is_unknown_not_eligible():
+    # MATH 5445 原文。一个课号都没有，不能当成"没有先修"。
+    r = parse_prereq("Linear algebra, differential equations", default_subject="MATH")
+    assert r.tree is not None
+    assert evaluate(r.tree, set()) is None
+
+
 def test_unbalanced_parens_does_not_crash():
     r = parse_prereq("(CSCI 2021 or CSCI 2041")
     assert courses_in(r.tree) == ["CSCI 2021", "CSCI 2041"]

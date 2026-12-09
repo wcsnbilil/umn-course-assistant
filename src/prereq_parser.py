@@ -30,14 +30,20 @@ BARE_NUM_RE = re.compile(r"\b(\d{4}[A-Z]?)\b")
 # 这些词说明是一个"真条件"，即使代码判断不了，也要保留下来告诉学生。
 CONDITION_WORDS = (
     "standing", "consent", "permission", "approval", "approved", "admission",
-    "admitted", "major", "minor", "equivalent", "instructor", "dept", "department",
+    "admitted", "major", "minor", "equivalent", "instr", "dept", "department",
     "senior", "junior", "sophomore", "graduate", "grad ", "honors",
+    "equiv", "placement", "exam", "candidate", "phd", "attendance", "cse",
+    "upper div", "lower div", "soph", "undergrad", "student", "adviser", "advisor", "dgs",
 )
+# 这些学科写成小写也认（例如 "csci2033"）。其他情况要求学科首字母大写。
+KNOWN_SUBJECTS = ("csci", "math", "ee", "stat", "phys", "chem", "ie", "cse", "biol", "econ")
 # 这些短语只是修饰，不算条件，直接丢掉。
 NOISE_RE = re.compile(
-    r"prereq(uisite)?s?|requisites?|minimum grade of [a-d][+-]?|grade of [a-d][+-]? or better"
-    r"|at least [a-d][+-]?|with a grade of|completion of|in|of|the|a|an|either|both|course|courses"
-    r"|concurrent( registration)?( is)? allowed|recommended|:|\.|-",
+    # 正则的 | 是从左到右先匹配先赢，所以多词短语要放在单个短词（a / in / of）前面。
+    r"as an?\b|coreq(uisite)?s?|may be repeated for cr"
+    r"|prereq(uisite)?s?|requisites?|minimum grade of [a-d][+-]?|grade of [a-d][+-]? or better"
+    r"|at least [a-d][+-]?|with a grade of|w/|grade|completion of|in|of|the|a|an|either|both|course|courses"
+    r"|concurrent( registration)?( is)? allowed|recommended|preferred|update|:|\.|-",
     re.IGNORECASE,
 )
 
@@ -59,20 +65,60 @@ def normalize_code(subject: str, number: str) -> str:
     return f"{subject.upper()} {number.upper()}"
 
 
-def tokenize(text: str) -> tuple[list[Token], list[str]]:
-    """把原文切成 token。返回 (tokens, 被丢掉的文字片段)。"""
+def _split_top_level(text: str, sep: str) -> list[str]:
+    """按 sep 切，但不切括号里面的。"""
+    parts, depth, cur = [], 0, []
+    for ch in text:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth = max(depth - 1, 0)
+        if ch == sep and depth == 0:
+            parts.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    parts.append("".join(cur))
+    return [p for p in parts if p.strip()]
+
+
+def drop_recommended(text: str) -> str:
+    """"A; B recommended" 里的 B 只是建议，不是要求。按分号切开，去掉含 recommended 的段。"""
+    parts = [p for p in text.split(";") if "recommend" not in p.lower()]
+    return ";".join(parts)
+
+
+def tokenize(text: str, default_subject: str | None = None) -> tuple[list[Token], list[str]]:
+    """把原文切成 token。返回 (tokens, 被丢掉的文字片段)。
+
+    default_subject：开头就是裸数字时用的学科（一般是这门课自己的学科），
+    例如 CSCI 5105 的先修 "4061 or 5103" 指的是 CSCI 4061 / CSCI 5103。
+    """
     text = text.replace("[", "(").replace("]", ")").replace("{", "(").replace("}", ")")
     text = text.replace("&", " and ").replace(";", " , ")
+    # "csci2033" -> "CSCI 2033"；"2081or" -> "2081 or"
+    text = re.sub(r"\b(" + "|".join(KNOWN_SUBJECTS) + r")\s?(?=\d{4})",
+                  lambda m: m.group(1).upper() + " ", text, flags=re.IGNORECASE)
+    text = re.sub(r"(\d)(or|and)\b", r"\1 \2", text, flags=re.IGNORECASE)
+    # "MATH 2243/2373/2471" 里的斜杠是"或"
+    text = re.sub(r"(?<=\d)([A-Z]?)\s*/\s*(?=\d)", r"\1 or ", text)
+    # "concurrent registration is required (or allowed) in 2283"：课号照常认，修饰语去掉
+    # （concurrent_ok 在 parse_prereq 里已经从原文判断过）。
+    text = re.sub(r"concurrent (registration|enrollment)( is (required|allowed))?(\s*\(or allowed\))?(\s+in)?",
+                  " ", text, flags=re.IGNORECASE)
+    # "no cr for grads in CSci"、"cannot be taken for grad cr" 是学分说明，不是选课条件
+    text = re.sub(r"(no cr(edit)? for grad|cannot be taken for grad)[^;,)]*", " ", text, flags=re.IGNORECASE)
     # 统一用一个正则从左到右扫描。
     pattern = re.compile(
         r"(?P<course>\b[A-Z][A-Za-z]{1,4}\s?\d{4}[A-Z]?\b)"
         r"|(?P<num>\b\d{4}[A-Z]?\b)"
+        r"|(?P<subj>\b[A-Z]{2,4}\b)(?=\s*\(\s*\d{4})"  # "CSCI [1103 OR 1113]" 里括号前的学科
         r"|(?P<lp>\()|(?P<rp>\))|(?P<comma>,)"
         r"|(?P<and>\b(?i:and)\b)|(?P<or>\b(?i:or)\b)",
     )  # 课号要求学科首字母大写，避免把 "or 2041" 当成学科 "OR"
     tokens: list[Token] = []
     dropped: list[str] = []
-    last_subject: str | None = None
+    last_subject: str | None = default_subject.upper() if default_subject else None
     pos = 0
 
     def flush_text(chunk: str) -> None:
@@ -80,7 +126,7 @@ def tokenize(text: str) -> tuple[list[Token], list[str]]:
         if not chunk:
             return
         low = chunk.lower()
-        if any(w in low for w in CONDITION_WORDS):
+        if any(w in low for w in CONDITION_WORDS) or re.search(r"\bgrads?\b", low):
             tokens.append(Token("OTHER", re.sub(r"\s+", " ", low).strip(" .,:")))
             return
         leftover = NOISE_RE.sub(" ", chunk).strip()
@@ -93,11 +139,18 @@ def tokenize(text: str) -> tuple[list[Token], list[str]]:
         if m.group("course"):
             cm = COURSE_RE.match(m.group("course"))
             # "and 1234" 这种不会走到这里；这里是带学科前缀的课号。
-            if cm and cm.group(1).lower() not in ("and", "or", "in", "of"):
+            word = cm.group(1).lower() if cm else ""
+            if cm and word not in ("and", "or", "in", "of"):
                 last_subject = cm.group(1).upper()
                 tokens.append(Token("COURSE", normalize_code(cm.group(1), cm.group(2))))
+            elif word in ("and", "or") and last_subject:
+                # "OR 1113"：大写的连接词被当成了学科，拆回 连接词 + 课号
+                tokens.append(Token(word.upper()))
+                tokens.append(Token("COURSE", normalize_code(last_subject, cm.group(2))))
             else:
                 flush_text(m.group("course"))
+        elif m.group("subj"):
+            last_subject = m.group("subj").upper()
         elif m.group("num"):
             # 裸数字，例如 "CSCI 2021 or 2041" 里的 2041，沿用前一个学科。
             if last_subject:
@@ -203,20 +256,41 @@ def make(op: str, args: list[dict]) -> dict:
     return {"op": op, "args": uniq}
 
 
-def parse_prereq(text: str | None) -> ParseResult:
-    if not text or not text.strip():
+def parse_prereq(text: str | None, default_subject: str | None = None) -> ParseResult:
+    if not text or not text.strip() or text.strip().lower().strip(".") == "none":
         return ParseResult(tree=None)
-    concurrent_ok = bool(re.search(r"concurrent", text, re.IGNORECASE))
-    tokens, dropped = tokenize(text)
-    p = _Parser(tokens)
-    tree = p.parse_group()
-    while p.peek() is not None:  # 多余的右括号：跳过继续
-        p.warnings.append("多余的右括号")
-        p.i += 1
-        rest = p.parse_group()
-        if rest is not None:
-            tree = make("and", [tree, rest]) if tree else rest
-    warnings = p.warnings + [f"未识别: {d!r}" for d in dropped]
+    concurrent_ok = bool(re.search(r"concurrent|coreq", text, re.IGNORECASE))
+    # 分号是最外层的 AND："2021 or EE 2361; CS upper div, ... or dept permission"
+    # = (2021 OR EE 2361) AND (upper div ... OR permission)。每段单独解析再 AND 起来。
+    # 括号里的分号不切（少见，切了会破坏括号）。
+    segments = _split_top_level(drop_recommended(text), ";")
+    trees: list[dict] = []
+    warnings: list[str] = []
+    dropped: list[str] = []
+    for seg in segments:
+        tokens, seg_dropped = tokenize(seg, default_subject)
+        dropped += seg_dropped
+        p = _Parser(tokens)
+        t = p.parse_group()
+        while p.peek() is not None:  # 多余的右括号：跳过继续
+            p.warnings.append("多余的右括号")
+            p.i += 1
+            rest = p.parse_group()
+            if rest is not None:
+                t = make("and", [t, rest]) if t else rest
+        warnings += p.warnings
+        if t is not None:
+            trees.append(t)
+        # 后面的段沿用前面段的学科："MATH 1271; 1272" 里的 1272 是 MATH
+        last = [tok.value for tok in tokens if tok.kind == "COURSE"]
+        if last:
+            default_subject = last[-1].split()[0]
+    tree = make("and", trees) if trees else None
+    warnings += [f"未识别: {d!r}" for d in dropped]
+    if tree is None and dropped:
+        # 有先修文字但一个条件都没认出来（例如 "Linear algebra"）。不能当成"没有先修"，
+        # 否则会被判成"能选"。整段当作代码判断不了的条件，求值为 None（可能能选）。
+        tree = {"other": re.sub(r"\s+", " ", text.lower()).strip(" .")}
     return ParseResult(tree=tree, warnings=warnings, concurrent_ok=concurrent_ok)
 
 
@@ -225,7 +299,9 @@ def parse_prereq(text: str | None) -> ParseResult:
 
 def _eval_other(text: str) -> bool | None:
     # 我们假设用户是本科生，所以 "研究生身份" 这类条件当作不满足。写在 README 的已知问题里。
-    if "graduate" in text or "grad " in text or text.startswith("grad"):
+    if "graduate" in text or re.search(r"\bgrads?\b", text):
+        return False
+    if any(w in text for w in ("doctoral", "phd", "master's", " ms ")):
         return False
     return None
 
