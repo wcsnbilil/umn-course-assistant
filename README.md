@@ -1,247 +1,192 @@
-# UMN 双城选课问答助手
+# UMN Course Assistant
 
-一个回答明尼苏达大学双城分校（UMN Twin Cities）选课问题的小工具。可以问：
+English | [中文](README.zh.md)
 
-- **先修课**："CSCI 4041 的先修课是什么？"
-- **能不能选**："我修完了 CSCI 1933 和 CSCI 2011，可以选哪些 4 字头的 CSCI 课？" / "I took CSCI 2021 and 2041. Can I take CSCI 4061?"
-- **专业要求和课程内容**："How many upper-division elective credits does the CS BS require?" / "Which course teaches computer vision?"
+An AI assistant that helps University of Minnesota Twin Cities students plan their courses.
+Students ask questions in plain English or Chinese. The assistant answers with a link to the official source.
 
-每个回答都带出处（课号 + 官方页面链接）。资料里查不到就回答"我不知道"。
+**Try it live:** https://umn-course-assistant-kfacm45x5qspwptg66kxii.streamlit.app/
+(No sign-up needed. The free host sleeps when idle, so the first load can take about 30 seconds.)
 
-网站还有这些页面（左侧边栏切换）：
+## The problem
 
-- **课程目录 / 课程详情**：搜课，看先修课、学完能解锁哪些课、这学期的开课时间和教授。
-- **自动排课**：一句话说要什么课、什么教授、什么时间（例如"周五不上课，10 点以后开始"），给出几种不冲突的周课表。模型只把这句话翻译成约束，冲突检查和搜索由代码完成（`src/scheduler.py`）。
-- **教授**：这学期谁教哪些课，附 Rate My Professors 链接。RMP 的条款不允许抓取，所以只给链接，不显示它的评分；历年给分同理只链接到 Gopher Grades。
-- **评测与数据**：直接读 `results/summary.md`，网页上的数字和评测结果一致。
+Picking courses at UMN is slow. The information is spread across the course catalog, department pages, and the class schedule. Students have to read long prerequisite rules like "CSCI 2011 or MATH 2283, and CSCI 1933" and work out by hand if they qualify.
 
-开课时间来自 courses.umn.edu 公开接口（不登录），由 `scripts/build_sections.py` 整理成 `data/sections.json`，不存教师邮箱。
+## What it does
 
-**在线试用**：https://umn-course-assistant-kfacm45x5qspwptg66kxii.streamlit.app/ （Streamlit Community Cloud 免费版，一段时间没人访问会休眠，打开后等几十秒唤醒。开放类问题用 Groq 免费额度，额度用完时会提示稍后再试。）
+- **Answers course questions.** For example: "What are the prerequisites for CSCI 4041?" or "I took CSCI 2021 and 2041. Can I take CSCI 4061?"
+- **Shows its sources.** Every answer links to the official UMN page it came from.
+- **Says "I don't know" instead of guessing.** If the answer is not in the data, it does not make one up.
+- **Builds a weekly schedule.** Students describe what they want, such as "no classes on Friday, nothing before 10 AM". The assistant suggests several weekly schedules with no time conflicts, using real Spring 2027 class times.
+- **Course catalog.** Browse 493 courses and see what each course requires and what it unlocks next.
+- **Professor page.** See who teaches what this semester, with links to Rate My Professors and Gopher Grades.
+- **REST API.** The same features are available as a JSON API built with FastAPI, so other apps can use them.
 
-数据只用 UMN 公开数据，不登录。覆盖 CSCI、MATH、EE 三个学科（共 493 门课）和 CS&E 系的 4 个专业要求页。
+## Results
 
-**结果一览**（100 道评测题）：线上用的 Groq gpt-oss-20b 答案正确率 97%，本地 qwen2.5:7b 96%；先修和能不能选的 40 道题全对；资料里没有答案的 20 道题全部回答"不知道"。详见[评测](#评测)。
+I tested the assistant on 100 questions and checked each answer against official UMN data.
 
-## 设计要点
+| What was measured | Result |
+|---|---|
+| Correct answers, live version (Groq `openai/gpt-oss-20b`, 1 run) | **97%** |
+| Correct answers, local model (`qwen2.5:7b`, 3 runs, same result each time) | **96%** |
+| Prerequisite and "can I take it?" questions (40 questions) | **100%** for both models |
+| Questions with no answer in the data, where it correctly said "I don't know" (20 questions) | **100%** |
+| Made-up answers among the wrong ones | **0** |
 
-1. **确定的结果由代码给出，LLM 只回答开放问题。** "修完 A 和 B 能不能选 C"是 AND/OR 判断，不是相似度问题。先修原文被解析成一棵布尔表达式树，用三值逻辑求值：满足 / 不满足 / 判断不了（比如需要老师同意）。先修和能不能选的回答都由代码模板生成，不经过 LLM。原因：试过让 7B 模型复述，它会漏掉列表里的大部分课，或者不说是哪门课的先修。
-2. **来源由代码附加。** 模型只能引用上下文编号 [1][2]，链接由代码根据编号附在后面，模型没有机会编链接。
-3. **查不到就不调模型。** 检索最高相似度低于阈值（0.60）时直接回答"我不知道"。阈值是看真实分数定的：无关问题（"附近哪家披萨好吃"）最高约 0.47，真实问题一般在 0.68 以上。
-4. **路由用规则。** 课号用正则识别（支持 `csci4041`、裸数字 `4041` 沿用前一个学科、中文问句），再按关键词分成 prereq / eligible / search 三类。0 成本、可测试，出错时一眼能看出原因。
-5. **专业要求页按 HTML 小节切块。** 按段落、列表项取文字，句子不会被行内链接切断；每块开头带"页面 > 上级标题 > 小节标题"，比如"Specializations > Robotics > Fundamental technical elective courses"，单看一块也知道它属于哪个方向。
-6. **不用框架。** 没用 LangChain 之类的库，也没做多 Agent。整个流程就是：路由 → 结构化查询或检索 → 拼上下文 → 最多一次 LLM 调用。
+All wrong answers were cases where the assistant could not find the information or said "I don't know". None were invented facts. Full results are in [`results/summary.md`](results/summary.md).
 
-## 架构
+## Key facts
+
+- **Coverage:** 493 courses in Computer Science (CSCI), Math (MATH), and Electrical Engineering (EE), plus 4 Computer Science degree requirement pages.
+- **Schedule data:** Spring 2027, 231 courses, 1,103 class sections, 190 instructors.
+- **Data:** Public UMN data only. No logins. It follows each site's rules for automated access and waits at least 2 seconds between page requests.
+- **Privacy:** It only counts how many questions are asked per day. It does not store questions or personal information.
+- **Rate My Professors and Gopher Grades:** Links only. No data is copied from these sites.
+- **Quality checks:** 66 automated tests.
+- **Interface language:** The website menus are in Chinese. Questions can be asked in English or Chinese, and it answers in the same language.
+
+## Skills shown
+
+Python, large language model (LLM) applications, retrieval-augmented generation (RAG), search and ranking, evaluation design, web scraping, SQLite, FastAPI (REST API), Streamlit, and cloud deployment.
+
+---
+
+## Technical details
+
+The rest of this page is for engineers.
+
+### How it works
 
 ```mermaid
 flowchart LR
-    Q[用户问题] --> R{规则路由}
-    R -- prereq --> S1[查 SQLite<br/>先修原文 + 解析树]
-    R -- eligible --> S2[先修树三值求值<br/>能选 / 可能 / 不能选]
-    R -- search --> V[检索<br/>vector / hybrid / hybrid_rerank]
-    S1 --> T[代码模板生成回答]
+    Q[Question] --> R{Rule-based router}
+    R -- prerequisites --> S1[SQLite lookup<br/>prereq text + parsed tree]
+    R -- eligibility --> S2[Evaluate prereq tree<br/>yes / maybe / no]
+    R -- open question --> V[Search<br/>vector / hybrid / hybrid_rerank]
+    S1 --> T[Answer from code template]
     S2 --> T
-    V -- 分数够高 --> C[带编号的上下文]
-    V -- 分数太低 --> IDK[我不知道]
-    C --> L[LLM<br/>只根据上下文回答]
-    L --> A[回答 + 代码附加的来源链接]
+    V -- score high enough --> C[Numbered context]
+    V -- score too low --> IDK["I don't know"]
+    C --> L[LLM<br/>answers only from context]
+    L --> A[Answer + source links added by code]
     T --> A
-
-    subgraph 离线一次性
-      F1[courses.umn.edu<br/>公开课程列表] --> DB[(courses.db)]
-      F2[公开目录页<br/>每 2 秒 1 页] --> DB
-      F3[CS 专业要求页] --> IDX[(向量 + BM25 索引)]
-      DB --> IDX
-    end
 ```
 
-## 数据来源和合规
+Design choices:
 
-| 来源 | 内容 | 抓取方式 |
-|---|---|---|
-| `courses.umn.edu`（UMN ASR 公开接口） | 每个学科的课号、标题、学分、描述（含 "prereq:"）、course_id | 每个学科 1 个请求 |
-| `umtc.catalog.prod.coursedog.com/courses/<id>` | 官方目录页，作为出处链接，描述以这里为准 | 每页间隔 ≥ 2 秒 |
-| `cse.umn.edu/cs/...` 4 个页面 | CS 学位要求、技术选修、高年级数学要求、方向 | 每页间隔 ≥ 2 秒 |
+1. **Logic questions are answered by code, not the LLM.** "Can I take C after A and B?" is an AND/OR question, not a similarity question. Prerequisite text is parsed into a boolean tree and evaluated with three values: yes, no, or unknown (for example, "instructor consent"). An early test showed a 7B model often dropped courses when restating prerequisite lists.
+2. **Links are added by code.** The model can only cite context numbers like [1] and [2]. Code turns those into links, so the model cannot invent a URL.
+3. **No match means no LLM call.** If the top search score is below 0.60, the assistant says "I don't know". The threshold comes from real scores: off-topic questions scored about 0.47, real questions usually above 0.68.
+4. **Rule-based routing.** Course codes are found with regular expressions (`csci4041`, a bare `4041`, Chinese questions). Keywords pick the route. It costs nothing and is easy to test.
+5. **Requirement pages are split by HTML section.** Each chunk starts with its heading path, such as "Specializations > Robotics > Fundamental technical elective courses".
+6. **No framework.** No LangChain, no multi-agent setup. The flow is: route, look up or search, build context, at most one LLM call.
+7. **Scheduler.** The LLM only turns the request into constraints. Conflict checks and the search for schedules are plain code (`src/scheduler.py`).
 
-- **只用公开数据，不登录。** 最初计划用 Coursedog 的 JSON 接口，但它返回 401（要登录）。我们不绕过登录，改成上面的公开来源。
-- **遵守 robots.txt。** 目录站的 robots.txt 是 `Allow: /`；cse.umn.edu 只禁止带 `?` 的链接和后台路径，这几页允许。
-- **限速、只抓一次。** 所有请求之间至少隔 2 秒，User-Agent 写明是学生项目。结果缓存在 `data/raw/`（不提交），可以断点续抓；之后都读缓存。493 门课的目录页全部找到（目录页 id 是 course_id 后面加 `1`，例如 CSCI 4041：`003675` → `0036751`，抓取时逐页核对了标题）。
-- **数据快照**：2027 春季学期（ASR 学期代码 1273），2026-12-09 抓取。
+### Evaluation
 
-## 运行方法（PowerShell）
+The 100 questions are in [`eval/questions.jsonl`](eval/questions.jsonl): 20 each of prerequisites, eligibility, degree requirements, course content, and unanswerable questions. 14 are in Chinese. The questions were drafted with AI help, then each one was checked by hand against the official catalog text and department pages.
 
-需要 Python 3.12。虚拟环境放在 OneDrive 外面，避免同步几百 MB 的包。
+Metrics (all from the same run, 2026-12-09, temperature 0):
+
+| Model | Search mode | Runs | Answer accuracy | Retrieval-only hit@5 | System source hit@5 | Correct "I don't know" | False "I don't know" |
+|---|---|---|---|---|---|---|---|
+| Groq openai/gpt-oss-20b | hybrid | 1 | 97.0% | 86.6% | 95.5% | 100% | 3.8% |
+| Groq openai/gpt-oss-20b | hybrid_rerank | 1 | 97.0% | 94.0% | 95.5% | 100% | 3.8% |
+| qwen2.5:7b (local) | vector | 3 | 96.0% ± 0.0 | 65.7% | 95.5% | 100% | 5.0% |
+| qwen2.5:7b (local) | hybrid | 3 | 96.0% ± 0.0 | 86.6% | 95.5% | 100% | 5.0% |
+| qwen2.5:7b (local) | hybrid_rerank | 3 | 96.0% ± 0.0 | 94.0% | 95.5% | 100% | 5.0% |
+
+- **Answer accuracy:** the right course code and keywords appear in the answer.
+- **System source hit@5 (95.5%):** the full system's top 5 sources include the right course.
+- **Retrieval-only hit@5 (94.0% best):** the search step alone, without routing. Used to compare search modes.
+- Groq was run once because of the free-tier token limit, so it has no standard deviation.
+
+What the experiments showed:
+
+- **Code beats search for logic questions.** With vector search alone, only 21 of 40 prerequisite and eligibility questions found the right course in the top 5. With the structured lookup, both models got all 40 right.
+- **Better search did not change accuracy here.** Hybrid search raised retrieval hit@5 from 65.7% to 86.6%, and reranking to 94.0%. Most of that gain was on questions that use the structured path anyway. The live site uses hybrid: same accuracy as rerank, no extra 88 MB model, about 1.4 seconds faster per question.
+- **Iteration.** Accuracy with the local model went from 80% to 96% over six rounds. Each round fixed a real cause found in the failed questions (routing bug, chunking, prompt language). Details and old results are in [README.zh.md](README.zh.md) and `results/v1` to `results/v5`.
+
+### Known limits
+
+- Assumes the user is an undergraduate.
+- Conditions like "instructor consent" give a "maybe" answer.
+- Co-requisites are treated as prerequisites (cautious).
+- The embedding model is English-only, so some Chinese content questions miss. The 2 such questions in the test set failed for both models.
+- Sometimes says "I don't know" when the answer was in the context (3.8% to 5% of answerable questions).
+- Data is a one-time snapshot of Spring 2027. The official catalog is the final word.
+
+### Data sources
+
+| Source | Used for |
+|---|---|
+| `courses.umn.edu` (public UMN class search API) | Course list, credits, descriptions, Spring 2027 class times |
+| `umtc.catalog.prod.coursedog.com` | Official catalog pages, used as source links |
+| `cse.umn.edu/cs/...` (4 pages) | CS degree requirements |
+
+The catalog's JSON API needs a login, so it is not used. Instructor emails are not stored.
+
+### Run it locally
+
+Requires Python 3.12. Commands below are for PowerShell.
 
 ```powershell
-py -3.12 -m venv $env:USERPROFILE\.venvs\umn-course-assistant
-& $env:USERPROFILE\.venvs\umn-course-assistant\Scripts\Activate.ps1
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
-
-配置模型（复制 `.env.example` 为 `.env` 再改）。本地开发用 Ollama：
-
-```powershell
-Copy-Item .env.example .env
-ollama pull qwen2.5:7b
-```
-
-在 `.env` 里换成 Ollama 那三行（`LLM_BASE_URL=http://localhost:11434/v1` 等）。线上用 Groq 时填 Groq 的 key。key 只放在 `.env` 或 Streamlit secrets 里，不进代码和 git。
-
-课程库 `data/courses.db` 和检索索引 `data/index/` 已经提交在仓库里，可以直接启动页面：
-
-```powershell
+Copy-Item .env.example .env   # then set LLM_BASE_URL, LLM_API_KEY, LLM_MODEL
 streamlit run app.py
 ```
 
-跑测试（不调用 LLM、不联网）：
+For a free local model, install Ollama, run `ollama pull qwen2.5:7b`, and point `.env` at `http://localhost:11434/v1`. API keys go only in `.env` or Streamlit secrets, never in git.
+
+The course database and search index are already in the repo, so no scraping is needed.
 
 ```powershell
-python -m pytest -q
+python -m pytest -q                                   # tests, no network or LLM
+python scripts/run_eval.py --mode hybrid --runs 3     # evaluation
 ```
 
-跑评测：
+### REST API (FastAPI)
+
+The API uses the same code as the website. Start it locally:
 
 ```powershell
-python scripts/run_eval.py --mode hybrid --runs 3
+uvicorn api:app --reload
 ```
 
-用哪个模型由 `.env` 决定。结果按"模型 × 模式"写进 `results/summary.md`。
+Interactive docs are at http://127.0.0.1:8000/docs.
 
-部署到 Streamlit Community Cloud：入口文件选 `app.py`，Python 选 3.12，在 Secrets 里填 `LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL`（可选 `COUNTER_REST_URL`、`COUNTER_REST_TOKEN`）。第一次启动会下载约 65 MB 的向量模型，本地测约 6 秒。
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/health` | Status, course count, term |
+| GET | `/courses?subject=CSCI&q=data` | Search the catalog |
+| GET | `/courses/{code}` | Course details, prerequisites, courses it unlocks, sections this term |
+| GET | `/courses/{code}/prereqs` | Prerequisite text and parsed and/or tree |
+| POST | `/eligible` | Given completed courses, list courses you can take |
+| POST | `/ask` | Ask a question; answer comes with sources |
+| POST | `/schedule` | Build conflict-free weekly schedules |
 
-想重新抓数据时（约 30–40 分钟）：
+Example:
 
 ```powershell
-python scripts/fetch_courses.py
-python scripts/fetch_requirements.py --force
-python scripts/build_db.py
-python scripts/build_index.py
+Invoke-RestMethod -Method Post http://127.0.0.1:8000/schedule -ContentType application/json `
+  -Body '{"text": "CSCI 4041 and 4061, no class on Friday, after 10am"}'
 ```
 
-## 评测
+Course codes work with or without a space (`CSCI4041` or `CSCI 4041`). `/ask` needs an LLM configured in `.env`, except for prerequisite and eligibility questions, which code answers directly. `/schedule` parses `text` with rules only and never calls the LLM. Inputs are validated by Pydantic; bad input returns 422.
 
-评测题在 `eval/questions.jsonl`：100 道，5 类各 20 道，其中 14 道是中文问题。**评测题由 AI 辅助起草，逐条对照官方数据核对**：课程题对照目录里的先修原文（不是只看解析器的输出）、标题和学分；专业要求题对照 cse.umn.edu 页面原文。写法见 `eval/README.md`。
-
-| 类型 | 例子 |
-|---|---|
-| prereq（20） | "What are the prerequisites for CSCI 4041?" |
-| eligible（20） | "I took CSCI 1913 and CSCI 2011. Can I take CSCI 2041?" |
-| requirement（20） | "How many semesters of second language does the CS BA require?" |
-| description（20） | "Which course covers modern cryptography?" |
-| unanswerable（20） | 不存在的课（CSCI 9999）、没覆盖的学科（PSY 1001）、数据里没有的信息（老师、教室、上课时间、教材、天气） |
-
-指标：
-- **答案正确率**：规则判分。标准课号和关键词都出现在答案里才算对（关键词可以写几种说法，如 `six|6`）；无法回答类要求答案说"不知道"。
-- **纯检索命中率@5**：只用检索器、不经过路由，前 5 条里有没有标准课号（看标题和正文）。用来对比三种检索模式。
-- **系统来源命中率@5**：整个系统给出的前 5 条来源里有没有标准课号。
-- **拒答正确率**：无法回答的题里，回答"不知道"的比例（越高越好）。
-- **误拒率**：能回答的题里，却回答"不知道"的比例（越低越好）。
-
-### 结果（2026-12-09，temperature 0，100 题）
-
-| 模型 | 模式 | 运行次数 | 答案正确率 | 纯检索命中率@5 | 系统来源命中率@5 | 拒答正确率 | 误拒率 |
-|---|---|---|---|---|---|---|---|
-| Groq openai/gpt-oss-20b | hybrid | 1 | **97.0%** | 86.6% | 95.5% | 100% | 3.8% |
-| Groq openai/gpt-oss-20b | hybrid_rerank | 1 | **97.0%** | 94.0% | 95.5% | 100% | 3.8% |
-| 本地 qwen2.5:7b | vector | 3 | 96.0% ± 0.0% | 65.7% | 95.5% | 100% | 5.0% |
-| 本地 qwen2.5:7b | hybrid | 3 | 96.0% ± 0.0% | 86.6% | 95.5% | 100% | 5.0% |
-| 本地 qwen2.5:7b | hybrid_rerank | 3 | 96.0% ± 0.0% | 94.0% | 95.5% | 100% | 5.0% |
-
-按题型的答案正确率（所有行都一样）：
-
-| 模型 | 先修 | 能不能选 | 专业要求 | 课程内容 | 无法回答 |
-|---|---|---|---|---|---|
-| Groq gpt-oss-20b | 100% | 100% | 95% | 90% | 100% |
-| qwen2.5:7b | 100% | 100% | 90% | 90% | 100% |
-
-- **Groq 只跑了 1 次。** 免费额度每天约 20 万 token，一轮 100 题用约 6.7 万 token（57 次模型调用），当天的额度只够试跑 1 轮加正式 2 轮。所以 Groq 没有标准差。本地 qwen 跑 3 次，结果完全一样（标准差 0）。
-- **耗时。** 本地 qwen（RTX 4070）检索类题平均：vector 0.34 秒、hybrid 0.38 秒、hybrid_rerank 1.78 秒（取自上一轮单独运行的测量；这一轮和 Groq 评测同时跑，耗时不准）。Groq 平均约 6 秒，主要是在等免费额度的限流（每分钟 8000 token），不是模型本身慢。先修和能不能选的题不调 LLM，几乎不花时间。
-- 完整结果（每道题的回答和来源）在 `results/`。
-
-**错题逐条看过。** 规则判分和人工判断这一轮是一致的：判错的题都是真错。
-- qwen 错 4 道：2 道中文内容题（d6 "哪门课讲数据挖掘"、d17 "哪门课讲计算机网络"），英文向量模型检索不到；2 道专业要求题答案在上下文里，模型仍然说"不知道"（r6、r15；hybrid_rerank 是 r6、r5）。
-- Groq 错 3 道：同样的 d6、d17，加上 1 道误拒（hybrid 是 r15，hybrid_rerank 是 r5）。
-- 剩下的错误全是"检索不到"或"说不知道"，没有一道是编造答案。
-
-## 对比实验
-
-### 1. 三种检索模式：检索差很多，答案一样
-
-只看检索器本身，hybrid 比 vector 命中率高 20.9 个百分点（65.7% → 86.6%），重排再高 7.4 个（→ 94.0%）。但这一轮三种模式的答案正确率一样。按题型拆开：
-
-| 题型 | 走哪条路 | 纯检索命中（vector → hybrid → rerank） | qwen 答案正确（三种模式） |
-|---|---|---|---|
-| 先修 20 + 能不能选 20 | 结构化查询，**不用检索** | 21/40 → 34/40 → 39/40 | 40/40、40/40、40/40 |
-| 专业要求 20 + 课程内容 20 | 检索 + LLM | 23/27 → 24/27 → 24/27 | 36/40、36/40、36/40 |
-| 无法回答 20 | 检索，分数低就直接说不知道 | — | 20/20、20/20、20/20 |
-
-（检索命中只能算有标准课号的题，所以专业要求题只有 7 道计入。）
-
-1. **检索命中率的提升大部分来自先修和能不能选的题**（21 → 39），而这些题根本不走检索，所以不影响答案。
-2. **真正走检索的题，三种模式的命中几乎一样**（23 → 24 → 24）。原因是问题里点名的课会被直接放进上下文，专业要求页也只有几十块，vector 的前 5 条通常已经包含答案。
-3. **上一轮（v5）的差距来自生成端。** 上一轮 vector 86%、hybrid 和 hybrid_rerank 90%。这一轮只改了一处：在问题后面用代码写明回答语言（"Answer in English." / "用中文回答。"），原来只在系统提示里写"用问题的语言回答"。改完后三种模式都到 96%，原来答错的 6–10 道专业要求题全部答对，没有新增错题。这说明 7B 模型对上下文的顺序和组合很敏感，提示词更明确以后，检索上的差别就不再影响结果。
-
-结论：**页面默认用 hybrid**：正确率和 hybrid_rerank 一样，不需要额外下载 88 MB 的重排模型，每题快约 1.4 秒。vector 正确率也一样，但纯检索命中率低很多，题目更难时风险更大。
-
-### 2. 先修和能不能选：结构化查询 vs 纯检索
-
-只用 vector 检索时，这 40 道题里只有 21 道能把相关的课找进前 5；就算找到了，检索也没法做 AND/OR 判断。走结构化查询后，两个模型都是 40 道全对。这是"逻辑问题不能只靠向量搜索"最直接的证据。
-
-### 3. 换模型：本地 7B vs Groq gpt-oss-20b
-
-同样的检索和提示词，Groq gpt-oss-20b 比本地 qwen2.5:7b 多答对 1 道（97% vs 96%），误拒少 1 道。差别很小，因为一半的题由代码回答，剩下的错题主要是检索问题（中文）。换模型时发现 gpt-oss 会输出窄不换行空格（`CSCI\u202f5521`）和不换行连字符（`C\u2011`），代码里统一换成普通字符，否则用户复制课号会出问题，规则判分也会误判。
-
-## 迭代记录
-
-每一轮都是看失败的题找原因，改完再全量重跑。**前三轮是 40 道题，第四轮起是 100 道题，题目变了，前三轮的数字不能直接和最新结果比**。旧结果存档在 `results/v1` 到 `results/v5`。表里都是本地 qwen2.5:7b 的结果。
-
-| 轮次 | 题数 | 答案正确率（vector / hybrid / hybrid_rerank） | 这一轮之后改了什么 |
-|---|---|---|---|
-| v1 | 40 | 80.0% / 77.5% / 80.0% | 路由 bug："requirement" 含 "require"，被分到先修；切块切断句子；回答不点名课号；评测脚本只看来源标题 |
-| v2 | 40 | 85.0% / 87.5% / 85.0% | 专业要求页改成按 HTML 小节切块；提示词改成"上下文里有就回答"、是非题先答 Yes/No |
-| v3 | 40 | 84.2% / 87.5% / 85.0% | 小节标题带上上级标题；评测集扩到 100 道；加拒答指标 |
-| v4 | 100 | 82.0% / 87.0% / 86.0% | 先修回答改成代码模板（7B 模型常常不说是哪门课的先修） |
-| v5 | 100 | 86.0% / 90.0% / 90.0% | 接入 Groq 时发现 gpt-oss 会把英文问题答成中文：改成由代码写明回答语言；清理不换行空格和连字符 |
-| **最新** | 100 | **96.0% / 96.0% / 96.0%** | — |
-
-v1 的命中率是在评测脚本 bug 修复前算的，和之后不可比。v5 之后的改动来自换模型时发现的问题，不是针对某道错题调的；之后也没有再针对剩下的错题调，避免过拟合这 100 道题。
-
-## 已知问题
-
-- **假设用户是本科生。** "Graduate Student Standing"、博士/硕士身份这类条件一律当作不满足。
-- **同意类条件判为"可能"。** "instructor consent"、"upper division standing"、"CSE student" 这类代码判断不了的条件，结果是"可能可以选"，需要学生自己确认。
-- **共同修读（co-requisite）当作先修处理。** 偏保守：没修过就判"不能选"，实际上可以同时修。
-- **部分课的先修没写在文字里。** 例如 CSCI 4551、4801、4921 在两个来源里都没有先修文字，会被当作"没有先修"。官方系统里可能有结构化的要求，我们拿不到。
-- **解析器有剩余 warning。** 493 门课里有 71 门有 warning，大部分是无害的说明文字（例如 "offered for one yr"）。整段看不懂的先修会判为"可能"，不会误判成"能选"。
-- **只覆盖 CSCI、MATH、EE。** 其他学科的课出现在先修里时，只能按课号判断；问这些课本身会查不到。
-- **中文内容题较弱。** 向量模型 bge-small-en 是英文模型，纯中文的内容类问题检索不到（评测里 2 道这样的题两个模型都错了）。先修和能不能选的问题由规则处理，中文没问题。可以换成多语言向量模型，代价是模型更大、冷启动更慢。
-- **会误拒。** 答案在上下文里，模型偶尔仍说"不知道"（能回答的题里误拒率：qwen 5%、Groq 3.8%）。宁可不答也不编，但会漏掉能答的问题。
-- **Groq 结果只有 1 次运行。** 受免费额度限制，没有标准差。
-- **规则判分。** 关键词匹配可能误判。这一轮的错题逐条看过，判分和人工一致；上一轮曾有 3 道答对但被判错。
-- **线上计数会丢。** 没配置 Upstash 时，计数记在应用自己的 SQLite 文件里，Streamlit Cloud 重启或重新部署后会清零。
-- **数据会过时。** 数据是 2027 春季学期的一次性快照。以官方目录为准。
-
-## 隐私
-
-页面只匿名统计每天的提问次数（key 形如 `q:2026-12-09`）。不保存问题内容、IP 或任何个人信息。配置了 Upstash Redis 就记在那里，否则记在本地 SQLite。
-
-## 项目结构
+### Project layout
 
 ```
-src/
-  config.py          路径和配置
-  prereq_parser.py   先修原文 -> AND/OR 树，三值求值
-  structured.py      查课、查先修、能选哪些课
-  pages.py           专业要求页 HTML -> 带标题的小节
-  retrieval.py       vector / hybrid / hybrid_rerank 检索
-  router.py          规则路由
-  llm.py             OpenAI 兼容客户端（Groq / Ollama）
-  answer.py          代码模板回答、拼上下文、调用模型、附加来源
-  counter.py         匿名每日计数
-scripts/             抓取、建库、建索引、评测
-eval/                评测题
-results/             评测结果（最新一轮在根目录，旧轮次在 v1-v5）
-tests/               单元测试（42 个）
-app.py               Streamlit 页面
+app.py          Streamlit entry point and sidebar
+api.py          FastAPI app (REST API)
+views/          Pages: chat, catalog, course, schedule, professors, eval
+src/            Router, prerequisite parser, search, LLM client, scheduler
+scripts/        Scraping, database and index building, evaluation
+eval/           100 test questions
+results/        Evaluation results (latest at top level, older rounds in v1-v5)
+tests/          66 unit tests
+data/           courses.db, search index, sections.json
 ```
