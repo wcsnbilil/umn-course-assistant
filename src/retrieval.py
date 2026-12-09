@@ -19,6 +19,7 @@ import sqlite3
 import numpy as np
 
 from src.config import CATALOG_BASE, DB_PATH, INDEX_DIR, RAW
+from src.pages import section_chunks
 
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"
 RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"
@@ -88,7 +89,10 @@ def build_docs(db_path=DB_PATH) -> list[dict]:
     con.close()
     for path in sorted((RAW / "pages").glob("*.json")):
         page = json.loads(path.read_text(encoding="utf-8"))
-        for i, chunk in enumerate(chunk_text(page["text"])):
+        title = page["title"].split("|")[0].strip()
+        # 有 HTML 就按小节切（句子完整、带小节标题）；旧缓存只有纯文本时退回按行切。
+        chunks = section_chunks(title, page["html"]) if page.get("html") else chunk_text(page["text"])
+        for i, chunk in enumerate(chunks):
             docs.append({
                 "id": f"page:{path.stem}:{i}",
                 "kind": "page",

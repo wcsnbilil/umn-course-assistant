@@ -33,11 +33,15 @@ def page_text(html: str) -> tuple[str, str]:
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--force", action="store_true", help="忽略缓存重新抓")
+    args = ap.parse_args()
     out_dir = RAW / "pages"
     out_dir.mkdir(parents=True, exist_ok=True)
     for i, (name, url) in enumerate(PAGES.items()):
         path = out_dir / f"{name}.json"
-        if path.exists():
+        if path.exists() and not args.force:
             print(f"[skip] {name}")
             continue
         if i > 0:
@@ -50,7 +54,8 @@ def main() -> None:
             continue
         title, text = page_text(resp.text)
         path.write_text(
-            json.dumps({"url": url, "title": title, "text": text}, ensure_ascii=False, indent=1),
+            # 也存 HTML：检索按 HTML 的标题/段落切小节（见 src/pages.py）。
+            json.dumps({"url": url, "title": title, "text": text, "html": resp.text}, ensure_ascii=False, indent=1),
             encoding="utf-8",
         )
         print(f"[ok]   {name}: {len(text)} 字符")
