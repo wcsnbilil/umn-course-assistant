@@ -1,0 +1,8 @@
+requests==2.34.2
+beautifulsoup4==4.15.0
+rank-bm25==0.2.2
+fastembed==0.9.1
+numpy==2.5.5
+openai==3.66.0
+streamlit==1.68.0
+pytest==9.2.0
