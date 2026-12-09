@@ -37,8 +37,9 @@ def load_questions() -> list[dict]:
 def retrieval_hit(q: dict, sources: list[dict]) -> bool | None:
     if q["type"] == "unanswerable" or not q["gold_courses"]:
         return None
-    titles = " ".join(s["title"].upper() for s in sources[:5])
-    return any(c.upper() in titles for c in q["gold_courses"])
+    # 标题和正文都看：专业要求页的块标题是页面名，课号在正文里。
+    blob = " ".join((s["title"] + " " + s.get("text", "")).upper() for s in sources[:5])
+    return any(c.upper() in blob for c in q["gold_courses"])
 
 
 def answer_correct(q: dict, text: str) -> bool:
@@ -54,7 +55,7 @@ def pure_retrieval_hit(q: dict, mode: str) -> bool | None:
     if q["type"] == "unanswerable" or not q["gold_courses"]:
         return None
     hits = retriever().search(q["question"], mode=mode, k=5)
-    return retrieval_hit(q, [{"title": h["title"]} for h in hits])
+    return retrieval_hit(q, [{"title": h["title"], "text": h["text"]} for h in hits])
 
 
 def run_once(questions: list[dict], mode: str) -> dict:

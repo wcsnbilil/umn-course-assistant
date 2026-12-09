@@ -20,7 +20,10 @@ CODE_RE = re.compile(r"(?<![A-Za-z])([A-Za-z]{2,4})\s*(\d{4}[A-Za-z]?)(?!\d)|(?<
 # "4 字头" "4xxx" "4000-level" "4000 level"
 LEVEL_RE = re.compile(r"(\d)\s*字头|(?<!\d)(\d)xxx|(?<!\d)(\d)000\s*-?\s*level", re.IGNORECASE)
 
-PREREQ_WORDS = ("先修", "前置", "prereq", "prerequisite", "require")
+PREREQ_WORDS = ("先修", "前置", "prereq", "prerequisite")
+# "require" 要单独按整词匹配：评测发现 "requirement"（专业要求）也含 "require"，
+# 会把 "CSCI 5525 能不能算 math requirement" 错分到 prereq。
+REQUIRE_RE = re.compile(r"\brequire[sd]?\b", re.IGNORECASE)
 COMPLETED_WORDS = ("修完", "修过", "上过", "学过", "took", "completed", "taken", "finished", "have done")
 CAN_TAKE_WORDS = ("能选", "可以选", "能上", "可以上", "能修", "可以修", "eligible", "can i take", "can i enroll",
                   "can i register", "am i able to take", "what can i take", "which courses can")
@@ -78,6 +81,6 @@ def route(question: str) -> Route:
         targets = [c for c, pos in found if pos >= can_pos2]
         return Route("eligible", codes, completed, targets, level)
 
-    if any(w in low for w in PREREQ_WORDS) and len(codes) == 1:
+    if (any(w in low for w in PREREQ_WORDS) or REQUIRE_RE.search(q)) and len(codes) == 1:
         return Route("prereq", codes)
     return Route("search", codes)

@@ -40,6 +40,12 @@ def test_unknown_word_not_subject():
     assert r.completed == ["CSCI 2041"] and r.level == "5"
 
 
+def test_requirement_is_not_prereq():
+    # 评测里发现的 bug："requirement" 不能触发先修路由
+    assert route("Can CSCI 5525 be used for the upper division math-oriented requirement?").intent == "search"
+    assert route("What is required before taking CSCI 2033?").intent == "prereq"
+
+
 def test_search_default():
     assert route("Which courses cover machine learning?").intent == "search"
     # 两个课号问先修，不走 prereq（只支持一门课）

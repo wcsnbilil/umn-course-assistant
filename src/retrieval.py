@@ -38,13 +38,28 @@ def tokenize(text: str) -> list[str]:
 
 
 def chunk_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:
-    chunks = []
-    start = 0
-    while start < len(text):
-        chunks.append(text[start:start + size])
-        if start + size >= len(text):
-            break
-        start += size - overlap
+    """按行切块，每块不超过约 size 字符，块之间重叠约 overlap 字符（按整行）。
+
+    第一版按固定字符数切，评测发现句子会被切断：答案所在的块以
+    "...be taken A-F and passed with a grade of C- or better" 开头，
+    前半句 "all required courses must" 在上一块，模型就说不知道。按行切能保住整句。
+    """
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    chunks: list[str] = []
+    cur: list[str] = []
+    for line in lines:
+        if cur and sum(len(x) + 1 for x in cur) + len(line) > size:
+            chunks.append("\n".join(cur))
+            # 新块开头带上上一块末尾的几行作为重叠
+            tail: list[str] = []
+            for prev in reversed(cur):
+                if sum(len(x) + 1 for x in tail) + len(prev) > overlap:
+                    break
+                tail.insert(0, prev)
+            cur = tail
+        cur.append(line)
+    if cur:
+        chunks.append("\n".join(cur))
     return chunks
 
 

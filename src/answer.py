@@ -25,7 +25,7 @@ MAX_LIST = 40  # eligible 每组最多列多少门，避免上下文太长
 SYSTEM_PROMPT = """You are a course-planning assistant for University of Minnesota Twin Cities students.
 Rules:
 1. Answer ONLY from the numbered context. Do not use outside knowledge.
-2. For every claim, name the course code and cite the context number like [1].
+2. Start the answer by naming the course code the question asks about (if any). For every claim, name the course code and cite the context number like [1].
 3. If the context does not contain the answer, reply exactly: 我不知道 (or "I don't know" if the question is in English). Do not guess.
 4. Prerequisite and eligibility results in the context were computed by code from the official catalog. Report them faithfully; do not re-judge them.
 5. Reply in the same language as the question. Be short and clear. Do not output URLs."""
@@ -54,7 +54,7 @@ class _Context:
     def add(self, title: str, url: str, body: str) -> int:
         n = len(self.sources) + 1
         # 少数课没找到目录页时，退回目录首页，保证每条来源都有链接。
-        self.sources.append({"n": n, "title": title, "url": url or f"{CATALOG_BASE}/courses"})
+        self.sources.append({"n": n, "title": title, "url": url or f"{CATALOG_BASE}/courses", "text": body})
         self.blocks.append(f"[{n}] {title}\n{body}")
         return n
 
