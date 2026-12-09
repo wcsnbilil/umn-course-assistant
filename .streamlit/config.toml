@@ -1,0 +1,12 @@
+# 类似 Codex 的浅色、克制风格。配色只有黑白灰，细节用 src/ui.py 里的少量 CSS 补。
+[theme]
+base = "light"
+primaryColor = "#0D0D0D"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F4F4"
+textColor = "#0D0D0D"
+font = "sans-serif"
+baseRadius = "medium"
+
+[client]
+toolbarMode = "minimal"

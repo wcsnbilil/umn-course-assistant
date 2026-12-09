@@ -94,3 +94,29 @@ def eligible_courses(
         key = "eligible" if result is True else "maybe" if result is None else "not_eligible"
         groups[key].append(item)
     return groups
+
+
+def list_courses(subject: str | None = None, query: str = "", con: sqlite3.Connection | None = None) -> list[dict]:
+    """课程目录页用：按学科和关键词（课号或课名）筛选。"""
+    sql = "SELECT code, subject, number, title, credits FROM courses WHERE 1=1"
+    args: list = []
+    if subject:
+        sql += " AND subject = ?"
+        args.append(subject.upper())
+    q = query.strip()
+    if q:
+        sql += " AND (REPLACE(code, ' ', '') LIKE ? OR title LIKE ?)"
+        args += [f"%{q.replace(' ', '')}%", f"%{q}%"]
+    return [dict(r) for r in _db(con).execute(sql + " ORDER BY subject, number", args)]
+
+
+def subject_counts(con: sqlite3.Connection | None = None) -> dict[str, int]:
+    return {r[0]: r[1] for r in _db(con).execute("SELECT subject, COUNT(*) FROM courses GROUP BY subject ORDER BY subject")}
+
+
+def unlocks(code: str, con: sqlite3.Connection | None = None) -> list[dict]:
+    """哪些课的先修里出现了这门课（学完它可能解锁的课）。"""
+    rows = _db(con).execute(
+        "SELECT c.code, c.title FROM prereq_edges e JOIN courses c ON c.code = e.course "
+        "WHERE e.requires = ? ORDER BY c.code", (normalize(code),))
+    return [dict(r) for r in rows]

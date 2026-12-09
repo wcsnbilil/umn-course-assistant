@@ -1,24 +1,16 @@
-"""Streamlit 页面：输入问题，显示回答和来源链接。
+"""网站入口：左侧边栏导航 + 多个页面（Streamlit 多页面）。
 
 运行（PowerShell）：
     streamlit run app.py
-配置读取顺序：st.secrets（线上）-> 环境变量 / .env（本地）。
+每个页面的代码在 views/ 里。这里只做三件事：读配置、加样式、注册页面。
 """
+import html
 import os
 
 import streamlit as st
 
 from src.config import load_dotenv
-
-
-def setting(name: str) -> str:
-    try:
-        if name in st.secrets:
-            return str(st.secrets[name])
-    except Exception:  # 本地没有 secrets.toml 时 st.secrets 会报错
-        pass
-    return os.environ.get(name, "")
-
+from src.ui import apply_style, setting
 
 load_dotenv()
 # 让 src.llm 能从环境变量读到线上 secrets
@@ -26,57 +18,35 @@ for _k in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"):
     if setting(_k):
         os.environ[_k] = setting(_k)
 
-from openai import RateLimitError  # noqa: E402
+st.set_page_config(page_title="UMN 选课助手", page_icon="🎓", layout="centered")
+apply_style()
 
-import src.llm as llm  # noqa: E402
-from src.answer import answer, retriever  # noqa: E402
-from src.counter import incr  # noqa: E402
+PAGES = {
+    "chat": st.Page("views/chat.py", title="问答", icon=":material/chat_bubble:", default=True),
+    "catalog": st.Page("views/catalog.py", title="课程目录", icon=":material/grid_view:", url_path="courses"),
+    "course": st.Page("views/course.py", title="课程详情", icon=":material/menu_book:", url_path="course"),
+    "schedule": st.Page("views/schedule.py", title="自动排课", icon=":material/calendar_month:", url_path="schedule"),
+    "professors": st.Page("views/professors.py", title="教授", icon=":material/person:", url_path="professors"),
+    "eval": st.Page("views/eval.py", title="评测与数据", icon=":material/bar_chart:", url_path="eval"),
+}
+st.session_state["_pages"] = PAGES  # 页面之间跳转（st.switch_page）要用
 
-# 页面上限流时只重试一次、最多等 5 秒，然后提示用户，不让人干等几分钟。
-llm.MAX_RETRIES = 2
-llm.MAX_WAIT = 5.0
+# 课程详情页不放进导航，从目录或回答里点进去。
+nav = st.navigation([p for k, p in PAGES.items() if k != "course"] + [PAGES["course"]], position="hidden")
 
-st.set_page_config(page_title="UMN 选课问答助手", page_icon="🎓")
+with st.sidebar:
+    st.markdown("**选课助手** <span class='muted'>UMN 双城</span>", unsafe_allow_html=True)
+    if st.button("＋ 新对话", width="stretch"):
+        st.session_state.messages = []
+        st.switch_page(PAGES["chat"])
+    for k in ("chat", "catalog", "schedule", "professors", "eval"):
+        st.page_link(PAGES[k])
+    history = [m["text"] for m in st.session_state.get("messages", []) if m["role"] == "user"]
+    if history:
+        st.caption("本次对话")
+        for q in history[-8:][::-1]:
+            st.markdown(f"<div class='muted' style='padding:2px 0;white-space:nowrap;overflow:hidden;"
+                        f"text-overflow:ellipsis'>{html.escape(q)}</div>", unsafe_allow_html=True)
+    st.caption("不保存问题内容，刷新页面后对话清空。数据来自 UMN 公开课程目录，可能过时，以官方为准。")
 
-
-@st.cache_resource(show_spinner="首次启动，正在加载检索模型（约 10 秒）...")
-def warm_up() -> bool:
-    # 第一次运行会下载约 65 MB 的向量模型。整个进程只做一次，之后所有访问者共用。
-    retriever().search("warm up", mode="hybrid", k=1)
-    return True
-
-
-warm_up()
-st.title("UMN 双城选课问答助手")
-st.caption("可以问先修课、修完某些课能选什么、CS 专业要求。回答都带出处，查不到会说不知道。")
-
-examples = [
-    "CSCI 4041 的先修课是什么？",
-    "我修完了 CSCI 1933 和 CSCI 2011，可以选哪些 4 字头的 CSCI 课？",
-    "Which courses cover machine learning?",
-]
-with st.expander("示例问题"):
-    for e in examples:
-        st.code(e, language=None)
-
-question = st.text_input("你的问题", placeholder="例如：CSCI 4061 的先修是什么？")
-if question.strip():
-    incr(setting("COUNTER_REST_URL"), setting("COUNTER_REST_TOKEN"))  # 只记当天次数，不存问题
-    with st.spinner("查询中..."):
-        try:
-            a = answer(question.strip())
-        except RateLimitError:
-            st.warning("模型接口的免费额度暂时用完了，请过几分钟再试。先修课和能不能选的问题不用模型，不受影响。")
-            a = None
-        except Exception as e:  # 不把错误细节和堆栈显示给用户
-            st.error(f"出错了（{type(e).__name__}），请稍后再试。")
-            a = None
-    if a is not None:
-        st.markdown(a.text)
-        if a.sources:
-            st.markdown("**来源**")
-            for s in a.sources:
-                st.markdown(f"[{s['n']}] [{s['title']}]({s['url']})")
-
-st.divider()
-st.caption("数据来自 UMN 公开课程目录，可能过时，以官方为准。本工具只匿名统计每天的提问次数，不保存问题内容和任何个人信息。")
+nav.run()
