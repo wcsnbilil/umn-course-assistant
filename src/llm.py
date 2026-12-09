@@ -16,6 +16,7 @@ from src.config import load_dotenv
 _client: OpenAI | None = None
 USAGE = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
 MAX_RETRIES = 6
+MAX_WAIT = 60.0  # 每次重试最多等几秒。页面上调小，免得用户干等。
 
 
 def settings() -> tuple[str, str, str]:
@@ -37,9 +38,9 @@ def client() -> OpenAI:
 
 def _retry_after(err: RateLimitError, attempt: int) -> float:
     try:
-        return min(60.0, float(err.response.headers.get("retry-after")) + 0.5)
+        return min(MAX_WAIT, float(err.response.headers.get("retry-after")) + 0.5)
     except (AttributeError, TypeError, ValueError):
-        return min(60.0, 2.0 * 2 ** attempt)
+        return min(MAX_WAIT, 2.0 * 2 ** attempt)
 
 
 def chat(messages: list[dict], temperature: float = 0.0) -> str:

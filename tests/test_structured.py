@@ -73,3 +73,17 @@ def test_not_eligible():
     con = make_db()
     g = eligible_courses(set(), "4", con=con)
     assert [c["code"] for c in g["not_eligible"]] == ["CSCI 4011", "CSCI 4041"]
+
+
+def test_default_connection_works_from_another_thread():
+    # Streamlit 在不同线程里运行脚本；默认连接不能跨线程共用。
+    import threading
+    from src import structured
+    from src.config import DB_PATH
+    if not DB_PATH.exists():
+        return
+    structured.get_course("CSCI 4041")
+    errors = []
+    th = threading.Thread(target=lambda: errors.append(None) if structured.get_course("CSCI 4041") else errors.append("missing"))
+    th.start(); th.join()
+    assert errors == [None]

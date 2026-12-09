@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import threading
 
 from src.config import DB_PATH
 from src.prereq_parser import evaluate, to_text
@@ -29,16 +30,19 @@ def connect(path=DB_PATH) -> sqlite3.Connection:
     return con
 
 
-_con: sqlite3.Connection | None = None
+_con: sqlite3.Connection | None = None  # 测试时可以换成内存库
+# Streamlit 每次访问在不同线程里运行脚本，而 SQLite 连接不能跨线程用，所以每个线程一个连接。
+_local = threading.local()
 
 
 def _db(con: sqlite3.Connection | None) -> sqlite3.Connection:
-    global _con
     if con is not None:
         return con
-    if _con is None:
-        _con = connect()
-    return _con
+    if _con is not None:
+        return _con
+    if getattr(_local, "con", None) is None:
+        _local.con = connect()
+    return _local.con
 
 
 def get_course(code: str, con: sqlite3.Connection | None = None) -> dict | None:

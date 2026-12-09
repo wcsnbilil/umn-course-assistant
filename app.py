@@ -26,8 +26,15 @@ for _k in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"):
     if setting(_k):
         os.environ[_k] = setting(_k)
 
+from openai import RateLimitError  # noqa: E402
+
+import src.llm as llm  # noqa: E402
 from src.answer import answer, retriever  # noqa: E402
 from src.counter import incr  # noqa: E402
+
+# 页面上限流时只重试一次、最多等 5 秒，然后提示用户，不让人干等几分钟。
+llm.MAX_RETRIES = 2
+llm.MAX_WAIT = 5.0
 
 st.set_page_config(page_title="UMN 选课问答助手", page_icon="🎓")
 
@@ -58,8 +65,11 @@ if question.strip():
     with st.spinner("查询中..."):
         try:
             a = answer(question.strip())
-        except Exception as e:
-            st.error(f"出错了：{type(e).__name__}。可能是模型接口限流，请稍后再试。")
+        except RateLimitError:
+            st.warning("模型接口的免费额度暂时用完了，请过几分钟再试。先修课和能不能选的问题不用模型，不受影响。")
+            a = None
+        except Exception as e:  # 不把错误细节和堆栈显示给用户
+            st.error(f"出错了（{type(e).__name__}），请稍后再试。")
             a = None
     if a is not None:
         st.markdown(a.text)
