@@ -1,0 +1,186 @@
+"""把问题变成带出处的回答。
+
+流程：router 分类 -> 结构化查询或检索 -> 拼成带编号的上下文 -> LLM 只根据上下文组织语言。
+- 先修和"能不能选"的判断由代码完成。"能不能选"的回答直接由代码生成（列表长，模型会漏）；
+  先修和检索类问题由 LLM 组织语言。
+- 来源列表由代码附在答案后面，不让模型生成链接（模型会编链接）。
+- 查不到课、检索没结果或分数太低时，直接回答"我不知道"，不调用 LLM。
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from src import structured
+from src.config import CATALOG_BASE
+from src.llm import chat
+from src.prereq_parser import evaluate
+from src.retrieval import course_doc_text
+from src.router import Route, route
+
+# 检索最高的余弦相似度低于这个值，就认为知识库里没有相关内容。由 eval 里的 unanswerable 题调出来。
+MIN_VEC_SCORE = 0.60
+IDK = "我不知道。课程目录和专业要求页里没有找到能回答这个问题的内容。"
+MAX_LIST = 40  # eligible 每组最多列多少门，避免上下文太长
+
+SYSTEM_PROMPT = """You are a course-planning assistant for University of Minnesota Twin Cities students.
+Rules:
+1. Answer ONLY from the numbered context. Do not use outside knowledge.
+2. For every claim, name the course code and cite the context number like [1].
+3. If the context does not contain the answer, reply exactly: 我不知道 (or "I don't know" if the question is in English). Do not guess.
+4. Prerequisite and eligibility results in the context were computed by code from the official catalog. Report them faithfully; do not re-judge them.
+5. Reply in the same language as the question. Be short and clear. Do not output URLs."""
+
+
+@dataclass
+class Answer:
+    text: str
+    sources: list[dict] = field(default_factory=list)  # [{n, title, url}]
+    route: Route | None = None
+    used_llm: bool = False
+
+    def render(self) -> str:
+        if not self.sources:
+            return self.text
+        lines = [self.text, "", "来源："]
+        lines += [f"[{s['n']}] {s['title']} — {s['url']}" for s in self.sources]
+        return "\n".join(lines)
+
+
+class _Context:
+    def __init__(self):
+        self.blocks: list[str] = []
+        self.sources: list[dict] = []
+
+    def add(self, title: str, url: str, body: str) -> int:
+        n = len(self.sources) + 1
+        # 少数课没找到目录页时，退回目录首页，保证每条来源都有链接。
+        self.sources.append({"n": n, "title": title, "url": url or f"{CATALOG_BASE}/courses"})
+        self.blocks.append(f"[{n}] {title}\n{body}")
+        return n
+
+    def text(self) -> str:
+        return "\n\n".join(self.blocks)
+
+
+def _course_title(c: dict) -> str:
+    return f"{c['code']} {c['title']}"
+
+
+def _prereq_context(r: Route) -> _Context | None:
+    p = structured.get_prereqs(r.courses[0])
+    if p is None:
+        return None
+    ctx = _Context()
+    body = (f"Prerequisite (official text): {p['text'] or 'none listed'}\n"
+            f"Prerequisite (structured by code): {p['readable'] if p['tree'] else 'none'}")
+    ctx.add(f"{p['code']} {p['title']}", p["url"] or f"{CATALOG_BASE}/courses", body)
+    return ctx
+
+
+def _is_chinese(text: str) -> bool:
+    return any("一" <= ch <= "鿿" for ch in text)
+
+
+def _eligible_answer(question: str, r: Route) -> Answer | None:
+    """能不能选：判断和列表都由代码生成，不经过 LLM。
+
+    为什么：这是确定的逻辑结果，而且列表可能有几十门。7B 模型试过会漏掉大半，
+    让代码直接写出来最可靠，也更快。
+    """
+    zh = _is_chinese(question)
+    done = set(r.completed)
+    ctx = _Context()
+    lines: list[str] = []
+    if r.targets:
+        words = {True: ("可以选", "Yes, you can take"), False: ("还不能选", "Not yet:"),
+                 None: ("可能可以选（还需要满足代码判断不了的条件，比如老师同意）",
+                        "Maybe (it also needs a condition code cannot check, e.g. instructor consent):")}
+        for code in r.targets:
+            p = structured.get_prereqs(code)
+            if p is None:
+                continue
+            n = ctx.add(f"{p['code']} {p['title']}", p["url"], "")
+            w = words[evaluate(p["tree"], done)]
+            if zh:
+                lines.append(f"{p['code']}：{w[0]} [{n}]。先修原文：{p['text'] or '无'}")
+            else:
+                lines.append(f"{p['code']}: {w[1]} [{n}]. Official prerequisite: {p['text'] or 'none listed'}")
+        if not ctx.sources:
+            return None
+        return Answer("\n".join(lines), ctx.sources, r)
+
+    subject = r.completed[0].split()[0] if r.completed else "CSCI"
+    groups = structured.eligible_courses(done, r.level or "", subject=subject)
+    scope = f"{r.level}xxx {subject}" if r.level else subject
+    done_text = ", ".join(sorted(done))
+    lines.append(f"按目录里的先修要求，修完 {done_text} 后，{scope} 课程中：" if zh
+                 else f"Based on catalog prerequisites, after {done_text}, among {scope} courses:")
+    for key, zh_head, en_head in (
+        ("eligible", "可以选", "You can take"),
+        ("maybe", "可能可以选（还需要老师/系里同意或其他代码判断不了的条件）",
+         "Maybe (also needs consent or a condition code cannot check)"),
+    ):
+        items = groups[key]
+        lines.append("")
+        lines.append(f"**{zh_head if zh else en_head}（{len(items)} 门）**" if zh else f"**{en_head} ({len(items)})**")
+        for c in items[:MAX_LIST]:
+            n = ctx.add(_course_title(c), c["url"], "")
+            lines.append(f"- {c['code']} {c['title']} [{n}]")
+        if len(items) > MAX_LIST:
+            lines.append(f"- ……还有 {len(items) - MAX_LIST} 门" if zh else f"- ... and {len(items) - MAX_LIST} more")
+    lines.append("")
+    lines.append(f"不能选的有 {len(groups['not_eligible'])} 门，没有列出。" if zh
+                 else f"{len(groups['not_eligible'])} courses are not yet available (not listed).")
+    return Answer("\n".join(lines), ctx.sources, r)
+
+
+_retriever = None
+
+
+def retriever():
+    global _retriever
+    if _retriever is None:
+        from src.retrieval import Retriever
+        _retriever = Retriever()
+    return _retriever
+
+
+def _search_context(question: str, mode: str, codes: list[str], k: int = 5) -> tuple[_Context | None, list[dict]]:
+    """检索上下文。问题里点名的课号先直接查库放在最前面（精确查找比相似度可靠），再补检索结果。"""
+    hits = retriever().search(question, mode=mode, k=k)
+    ctx = _Context()
+    named = set()
+    for code in codes:
+        c = structured.get_course(code)
+        if c is None:
+            continue
+        named.add(c["code"])
+        ctx.add(_course_title(c), c["url"] or f"{CATALOG_BASE}/courses", course_doc_text(c))
+    good_hits = [h for h in hits if h["vec_score"] >= MIN_VEC_SCORE and h.get("code") not in named]
+    if not named and (not hits or max(h["vec_score"] for h in hits) < MIN_VEC_SCORE):
+        return None, hits
+    for h in good_hits[: max(k - len(named), 0)]:
+        ctx.add(h["title"], h["source_url"], h["text"])
+    return (ctx if ctx.sources else None), hits
+
+
+def answer(question: str, mode: str = "hybrid_rerank") -> Answer:
+    r = route(question)
+    ctx = None
+    if r.intent == "eligible" and (r.completed or r.targets):
+        a = _eligible_answer(question, r)
+        if a is not None:
+            return a
+    if r.intent == "prereq":
+        ctx = _prereq_context(r)
+    if ctx is None:  # search，或者结构化查询没查到课
+        ctx, _ = _search_context(question, mode, r.courses)
+        if r.intent != "search":
+            r = Route("search", r.courses)
+    if ctx is None:
+        return Answer(IDK, [], r, used_llm=False)
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": f"Context:\n{ctx.text()}\n\nQuestion: {question}"},
+    ]
+    return Answer(chat(messages).strip(), ctx.sources, r, used_llm=True)
