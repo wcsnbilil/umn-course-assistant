@@ -1,13 +1,14 @@
 """把问题变成带出处的回答。
 
 流程：router 分类 -> 结构化查询或检索 -> 拼成带编号的上下文 -> LLM 只根据上下文组织语言。
-- 先修和"能不能选"的判断由代码完成。"能不能选"的回答直接由代码生成（列表长，模型会漏）；
-  先修和检索类问题由 LLM 组织语言。
+- 先修和"能不能选"是确定的结果，回答直接由代码模板生成，不经过 LLM。
+  只有检索类（开放）问题由 LLM 根据检索到的上下文组织语言。
 - 来源列表由代码附在答案后面，不让模型生成链接（模型会编链接）。
 - 查不到课、检索没结果或分数太低时，直接回答"我不知道"，不调用 LLM。
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from src import structured
@@ -68,15 +69,36 @@ def _course_title(c: dict) -> str:
     return f"{c['code']} {c['title']}"
 
 
-def _prereq_context(r: Route) -> _Context | None:
+def _prereq_answer(question: str, r: Route) -> Answer | None:
+    """先修：直接用代码模板回答，不经过 LLM。
+
+    第一版让 LLM 组织语言，评测里 7B 模型经常只回答 "CSCI 4041 [1]"，不说是哪门课的先修。
+    先修本来就是查表 + 解析的确定结果，和"能不能选"一样交给代码写，更可靠也更快。
+    """
     p = structured.get_prereqs(r.courses[0])
     if p is None:
         return None
+    zh = _is_chinese(question)
     ctx = _Context()
-    body = (f"Prerequisite (official text): {p['text'] or 'none listed'}\n"
-            f"Prerequisite (structured by code): {p['readable'] if p['tree'] else 'none'}")
-    ctx.add(f"{p['code']} {p['title']}", p["url"] or f"{CATALOG_BASE}/courses", body)
-    return ctx
+    n = ctx.add(f"{p['code']} {p['title']}", p["url"], "")
+    concurrent = bool(re.search(r"concurrent|coreq", p["text"], re.IGNORECASE))
+    if not p["text"]:
+        text = (f"{p['code']} {p['title']}：目录里没有写先修要求 [{n}]。" if zh
+                else f"{p['code']} {p['title']}: the catalog lists no prerequisite [{n}].")
+        return Answer(text, ctx.sources, r)
+    if zh:
+        lines = [f"{p['code']} {p['title']} 的先修要求 [{n}]：",
+                 f"- 目录原文：{p['text']}",
+                 f"- 整理后：{p['readable']}"]
+        if concurrent:
+            lines.append("- 目录注明部分课程可以同时修读。")
+    else:
+        lines = [f"Prerequisites for {p['code']} {p['title']} [{n}]:",
+                 f"- Catalog text: {p['text']}",
+                 f"- Structured: {p['readable']}"]
+        if concurrent:
+            lines.append("- The catalog allows taking some of these at the same time (co-requisite).")
+    return Answer("\n".join(lines), ctx.sources, r)
 
 
 def _is_chinese(text: str) -> bool:
@@ -174,7 +196,9 @@ def answer(question: str, mode: str = "hybrid_rerank") -> Answer:
         if a is not None:
             return a
     if r.intent == "prereq":
-        ctx = _prereq_context(r)
+        a = _prereq_answer(question, r)
+        if a is not None:
+            return a
     if ctx is None:  # search，或者结构化查询没查到课
         ctx, _ = _search_context(question, mode, r.courses)
         if r.intent != "search":
