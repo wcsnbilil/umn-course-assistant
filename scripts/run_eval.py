@@ -21,8 +21,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from src.answer import answer, retriever  # noqa: E402
-from src.llm import settings  # noqa: E402
+from src.answer import answer, clean_text, retriever  # noqa: E402
+from src.llm import USAGE, settings  # noqa: E402
 from src.retrieval import MODES  # noqa: E402
 
 QUESTIONS = ROOT / "eval" / "questions.jsonl"
@@ -43,7 +43,7 @@ def retrieval_hit(q: dict, sources: list[dict]) -> bool | None:
 
 
 def answer_correct(q: dict, text: str) -> bool:
-    low = text.lower()
+    low = clean_text(text).lower()
     if q["type"] == "unanswerable":
         return any(w in low for w in IDK_WORDS)
     # 关键词里的 "|" 表示几种写法都算，例如 "six|6"
@@ -52,7 +52,7 @@ def answer_correct(q: dict, text: str) -> bool:
 
 
 def is_refusal(text: str) -> bool:
-    low = text.lower()
+    low = clean_text(text).lower()
     return any(w in low for w in IDK_WORDS)
 
 
@@ -101,14 +101,16 @@ def mean_std(xs: list[float]) -> tuple[float, float]:
 
 
 def write_summary() -> None:
-    latest: dict[str, dict] = {}
+    latest: dict[tuple[str, str], dict] = {}
     for p in sorted(RESULTS.glob("*_*.json")):
         data = json.loads(p.read_text(encoding="utf-8"))
-        latest[data["mode"]] = data  # 文件名按时间排序，后面的覆盖前面的
+        latest[(data["model"], data["mode"])] = data  # 文件名按时间排序，后面的覆盖前面的
+    models = sorted({m for m, _ in latest})
+    keys = [(m, mode) for m in models for mode in MODES if (m, mode) in latest]
     lines = [
         "# 评测结果",
         "",
-        "每个模式取最近一次运行。检索是确定性的，多次运行的命中率相同；正确率的波动来自 LLM。",
+        "每个模型 × 模式取最近一次运行。检索是确定性的，多次运行的命中率相同；正确率的波动来自 LLM。",
         "",
         "- 系统来源命中率@5：整个系统（路由 + 结构化查询 + 检索）给出的前 5 条来源里有没有标准课号。",
         "- 纯检索命中率@5：只用检索器、不经过路由，前 5 条里有没有标准课号。用来对比三种检索模式。",
@@ -122,10 +124,9 @@ def write_summary() -> None:
 
     def pct(x):
         return "—" if x is None else f"{x:.1%}"
-    for mode in MODES:
-        if mode not in latest:
-            continue
-        d = latest[mode]
+    for key in keys:
+        mode = key[1]
+        d = latest[key]
         hit = "—" if d["retrieval_hit_rate_mean"] is None else f"{d['retrieval_hit_rate_mean']:.1%}"
         pure = d.get("pure_retrieval_hit_rate_mean")
         pure = "—" if pure is None else f"{pure:.1%}"
@@ -134,12 +135,12 @@ def write_summary() -> None:
             f"{d['answer_accuracy_mean']:.1%} ± {d['answer_accuracy_std']:.1%} | "
             f"{pct(d.get('refusal_accuracy_mean'))} | {pct(d.get('false_refusal_rate_mean'))} | {d['model']} | {d['time']} |"
         )
-    lines += ["", "## 按题型的答案正确率（均值）", "", "| 模式 | " + " | ".join(
-        ["prereq", "eligible", "requirement", "description", "unanswerable"]) + " |", "|---" * 6 + "|"]
-    for mode in MODES:
-        if mode in latest:
-            bt = latest[mode]["accuracy_by_type_mean"]
-            lines.append(f"| {mode} | " + " | ".join(
+    lines += ["", "## 按题型的答案正确率（均值）", "", "| 模型 | 模式 | " + " | ".join(
+        ["prereq", "eligible", "requirement", "description", "unanswerable"]) + " |", "|---" * 7 + "|"]
+    for key in keys:
+        if True:
+            bt = latest[key]["accuracy_by_type_mean"]
+            lines.append(f"| {key[0]} | {key[1]} | " + " | ".join(
                 f"{bt[t]:.0%}" if t in bt else "—"
                 for t in ["prereq", "eligible", "requirement", "description", "unanswerable"]) + " |")
     (RESULTS / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -175,11 +176,13 @@ def main() -> None:
         "type_counts": {t: sum(1 for q in questions if q["type"] == t) for t in types},
         "answer_accuracy_mean": acc_mean, "answer_accuracy_std": acc_std,
         "accuracy_by_type_mean": {t: statistics.mean(r["accuracy_by_type"][t] for r in runs) for t in types},
+        "llm_usage": dict(USAGE),
         "note": "检索是确定性的，多次运行命中率相同；正确率差异来自 LLM 生成。",
         "per_run": runs,
     }
     RESULTS.mkdir(exist_ok=True)
-    out = RESULTS / f"{now:%Y%m%d-%H%M%S}_{args.mode}.json"
+    slug = settings()[2].replace("/", "-").replace(":", "-")
+    out = RESULTS / f"{now:%Y%m%d-%H%M%S}_{args.mode}_{slug}.json"
     out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     write_summary()
     hit_s = "—" if hit_mean is None else f"{hit_mean:.1%} ± {hit_std:.1%}"

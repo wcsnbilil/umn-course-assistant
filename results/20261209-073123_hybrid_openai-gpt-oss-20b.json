@@ -1,0 +1,1682 @@
+{
+ "mode": "hybrid",
+ "runs": 1,
+ "n_questions": 100,
+ "model": "openai/gpt-oss-20b",
+ "time": "2026-12-09 07:31",
+ "retrieval_hit_rate_mean": 0.9552238805970149,
+ "retrieval_hit_rate_std": 0.0,
+ "pure_retrieval_hit_rate_mean": 0.8656716417910447,
+ "refusal_accuracy_mean": 1.0,
+ "false_refusal_rate_mean": 0.0375,
+ "type_counts": {
+  "prereq": 20,
+  "eligible": 20,
+  "requirement": 20,
+  "description": 20,
+  "unanswerable": 20
+ },
+ "answer_accuracy_mean": 0.97,
+ "answer_accuracy_std": 0.0,
+ "accuracy_by_type_mean": {
+  "prereq": 1.0,
+  "eligible": 1.0,
+  "requirement": 0.95,
+  "description": 0.9,
+  "unanswerable": 1.0
+ },
+ "llm_usage": {
+  "calls": 57,
+  "prompt_tokens": 56667,
+  "completion_tokens": 9606
+ },
+ "note": "检索是确定性的，多次运行命中率相同；正确率差异来自 LLM 生成。",
+ "per_run": [
+  {
+   "retrieval_hit_rate": 0.9552238805970149,
+   "pure_retrieval_hit_rate": 0.8656716417910447,
+   "refusal_accuracy": 1.0,
+   "false_refusal_rate": 0.0375,
+   "answer_accuracy": 0.97,
+   "accuracy_by_type": {
+    "prereq": 1.0,
+    "eligible": 1.0,
+    "requirement": 0.95,
+    "description": 0.9,
+    "unanswerable": 1.0
+   },
+   "rows": [
+    {
+     "id": "p1",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for CSCI 4041 Algorithms and Data Structures [1]:\n- Catalog text: [(CSCI 1913 or CSCI 1933 or CSCI 1933H) and CSCI 2011] or Graduate Student Standing\n- Structured: ((CSCI 1913 OR CSCI 1933 OR CSCI 1933H) AND CSCI 2011) OR graduate student standing",
+     "sources": [
+      "CSCI 4041 Algorithms and Data Structures"
+     ],
+     "seconds": 1.08
+    },
+    {
+     "id": "p2",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4061 Introduction to Operating Systems 的先修要求 [1]：\n- 目录原文：2021 or EE 2361; CS upper div, CompE upper div., EE upper div., EE grad, ITI upper div., or dept. permission; no cr for grads in CSci.\n- 整理后：(CSCI 2021 OR EE 2361) AND (cs upper div OR compe upper div OR ee upper div OR ee grad OR iti upper div OR dept. permission)",
+     "sources": [
+      "CSCI 4061 Introduction to Operating Systems"
+     ],
+     "seconds": 0.09
+    },
+    {
+     "id": "p3",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for CSCI 2033 Elementary Computational Linear Algebra [1]:\n- Catalog text: CSCI [1103 OR 1113 OR 1133] & MATH [1271 OR 1371 OR 1571H]\n- Structured: (CSCI 1103 OR CSCI 1113 OR CSCI 1133) AND (MATH 1271 OR MATH 1371 OR MATH 1571H)",
+     "sources": [
+      "CSCI 2033 Elementary Computational Linear Algebra"
+     ],
+     "seconds": 0.01
+    },
+    {
+     "id": "p4",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for CSCI 5105 Introduction to Distributed Systems [1]:\n- Catalog text: 4061 or 5103 or instr consent\n- Structured: CSCI 4061 OR CSCI 5103 OR instr consent",
+     "sources": [
+      "CSCI 5105 Introduction to Distributed Systems"
+     ],
+     "seconds": 0.01
+    },
+    {
+     "id": "p5",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5521 Machine Learning Fundamentals 的先修要求 [1]：\n- 目录原文：Update: (CSCI 2033 OR MATH 4242) AND (STAT 3021 OR EE 3025 OR IE 3521), OR Graduate Student Standing\n- 整理后：((CSCI 2033 OR MATH 4242) AND (STAT 3021 OR EE 3025 OR IE 3521)) OR graduate student standing",
+     "sources": [
+      "CSCI 5521 Machine Learning Fundamentals"
+     ],
+     "seconds": 0.01
+    },
+    {
+     "id": "p6",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for CSCI 4511W Introduction to Artificial Intelligence [1]:\n- Catalog text: coreq CSci 4041\n- Structured: CSCI 4041\n- The catalog allows taking some of these at the same time (co-requisite).",
+     "sources": [
+      "CSCI 4511W Introduction to Artificial Intelligence"
+     ],
+     "seconds": 0.01
+    },
+    {
+     "id": "p7",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for CSCI 3081W Program Design and Development [1]:\n- Catalog text: (CSci 2021, CSCI 2041, CSci upper div) or CSci grad or department consent\n- Structured: (CSCI 2021 AND CSCI 2041 AND csci upper div) OR csci grad OR department consent",
+     "sources": [
+      "CSCI 3081W Program Design and Development"
+     ],
+     "seconds": 0.07
+    },
+    {
+     "id": "p8",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": false,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for EE 2301 Introduction to Digital System Design [1]:\n- Catalog text: [EE 1301 (preferred) or CSCI 1113 or CSCI 1103 or CSci 1133]\n- Structured: EE 1301 OR CSCI 1113 OR CSCI 1103 OR CSCI 1133",
+     "sources": [
+      "EE 2301 Introduction to Digital System Design"
+     ],
+     "seconds": 0.1
+    },
+    {
+     "id": "e1",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": false,
+     "correct": true,
+     "refused": false,
+     "answer": "按目录里的先修要求，修完 CSCI 1933, CSCI 2011 后，4xxx CSCI 课程中：\n\n**可以选（5 门）**\n- CSCI 4041 Algorithms and Data Structures [1]\n- CSCI 4551 Introduction to Computational Robotics [2]\n- CSCI 4707 Practice of Database Systems [3]\n- CSCI 4801 Software Development Process [4]\n- CSCI 4921 History of Computing [5]\n\n**可能可以选（还需要老师/系里同意或其他代码判断不了的条件）（5 门）**\n- CSCI 4115 User Interface Design and Prototyping [6]\n- CSCI 4821 GenAI for Software Engineering [7]\n- CSCI 4950 Senior Software Project [8]\n- CSCI 4980 Special Topics in Computer Science for Undergraduates [9]\n- CSCI 4994H Honors Thesis [10]\n\n不能选的有 12 门，没有列出。",
+     "sources": [
+      "CSCI 4041 Algorithms and Data Structures",
+      "CSCI 4551 Introduction to Computational Robotics",
+      "CSCI 4707 Practice of Database Systems",
+      "CSCI 4801 Software Development Process",
+      "CSCI 4921 History of Computing"
+     ],
+     "seconds": 0.01
+    },
+    {
+     "id": "e2",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": false,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4041: Yes, you can take [1]. Official prerequisite: [(CSCI 1913 or CSCI 1933 or CSCI 1933H) and CSCI 2011] or Graduate Student Standing",
+     "sources": [
+      "CSCI 4041 Algorithms and Data Structures"
+     ],
+     "seconds": 0.01
+    },
+    {
+     "id": "e3",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4061: Maybe (it also needs a condition code cannot check, e.g. instructor consent): [1]. Official prerequisite: 2021 or EE 2361; CS upper div, CompE upper div., EE upper div., EE grad, ITI upper div., or dept. permission; no cr for grads in CSci.",
+     "sources": [
+      "CSCI 4061 Introduction to Operating Systems"
+     ],
+     "seconds": 0.08
+    },
+    {
+     "id": "e4",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4041：还不能选 [1]。先修原文：[(CSCI 1913 or CSCI 1933 or CSCI 1933H) and CSCI 2011] or Graduate Student Standing",
+     "sources": [
+      "CSCI 4041 Algorithms and Data Structures"
+     ],
+     "seconds": 0.01
+    },
+    {
+     "id": "e5",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5105: Yes, you can take [1]. Official prerequisite: 4061 or 5103 or instr consent",
+     "sources": [
+      "CSCI 5105 Introduction to Distributed Systems"
+     ],
+     "seconds": 0.01
+    },
+    {
+     "id": "e6",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4271W: Yes, you can take [1]. Official prerequisite: CSCI 3081W (CSCI 4061 recommended but not required)",
+     "sources": [
+      "CSCI 4271W Development of Secure Software Systems"
+     ],
+     "seconds": 0.01
+    },
+    {
+     "id": "e7",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5521: Yes, you can take [1]. Official prerequisite: Update: (CSCI 2033 OR MATH 4242) AND (STAT 3021 OR EE 3025 OR IE 3521), OR Graduate Student Standing",
+     "sources": [
+      "CSCI 5521 Machine Learning Fundamentals"
+     ],
+     "seconds": 0.06
+    },
+    {
+     "id": "e8",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": false,
+     "correct": true,
+     "refused": false,
+     "answer": "按目录里的先修要求，修完 CSCI 1133, MATH 1271 后，2xxx CSCI 课程中：\n\n**可以选（8 门）**\n- CSCI 2011 Discrete Structures of Computer Science [1]\n- CSCI 2015 Exploring Discrete Structures of Computer Science [2]\n- CSCI 2033 Elementary Computational Linear Algebra [3]\n- CSCI 2081 Introduction to Software Development [4]\n- CSCI 2521 Thinking with Machines: The Art, Science, and Ethics of AI [5]\n- CSCI 2915 Teaching Methods in Computer Science [6]\n- CSCI 2980 Special Topics in Computer Science [7]\n- CSCI 2999 Special Exam [8]\n\n**可能可以选（还需要老师/系里同意或其他代码判断不了的条件）（1 门）**\n- CSCI 2011H Honors Discrete Structures of Computer Science [9]\n\n不能选的有 2 门，没有列出。",
+     "sources": [
+      "CSCI 2011 Discrete Structures of Computer Science",
+      "CSCI 2015 Exploring Discrete Structures of Computer Science",
+      "CSCI 2033 Elementary Computational Linear Algebra",
+      "CSCI 2081 Introduction to Software Development",
+      "CSCI 2521 Thinking with Machines: The Art, Science, and Ethics of AI"
+     ],
+     "seconds": 0.02
+    },
+    {
+     "id": "r1",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": false,
+     "answer": "The CS BS requires **23 credits** of upper-division electives【1】.",
+     "sources": [
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering"
+     ],
+     "seconds": 0.79
+    },
+    {
+     "id": "r2",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": false,
+     "answer": "CS BS: 11 of the 23 upper-division elective credits must be from CSCI courses【1】【3】",
+     "sources": [
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering"
+     ],
+     "seconds": 0.64
+    },
+    {
+     "id": "r3",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Yes. CSCI 5525 is listed as an approved option for the upper-division math-oriented requirement, but it is a graduate-level course and undergraduate students may enroll only under exceptional circumstances and must obtain explicit permission from the instructor【4】.",
+     "sources": [
+      "CSCI 5525 Machine Learning: Analysis and Methods",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering"
+     ],
+     "seconds": 0.61
+    },
+    {
+     "id": "r4",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "**MATH 4242**  \nYes. MATH 4242 is listed as an approved option for the upper-division math-oriented requirement for the CS BS, and it is specifically noted as the only option for students substituting MATH 2243/2373/2574H for CSCI 2033【3】【5】.",
+     "sources": [
+      "MATH 4242 Applied Linear Algebra",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering"
+     ],
+     "seconds": 0.55
+    },
+    {
+     "id": "r5",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": false,
+     "answer": "The minimum grade required for all required courses in the CS degree is a **C- or better**【3】.",
+     "sources": [
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering"
+     ],
+     "seconds": 0.39
+    },
+    {
+     "id": "r6",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI: 8 credits【2】",
+     "sources": [
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering"
+     ],
+     "seconds": 0.57
+    },
+    {
+     "id": "r7",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": false,
+     "answer": "The CS BS requires two lab-science courses: **Physics I** and **one additional lab-science course chosen from the approved list of lab-science courses**【2】.",
+     "sources": [
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Technical Electives | College of Science and Engineering"
+     ],
+     "seconds": 3.67
+    },
+    {
+     "id": "r8",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 3081W and CSCI 4061 are both project-based courses within the CS core curriculum【1】.",
+     "sources": [
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "CSCI 2081 Introduction to Software Development",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering"
+     ],
+     "seconds": 5.43
+    },
+    {
+     "id": "d1",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5521: 3 credits【1】",
+     "sources": [
+      "CSCI 5521 Machine Learning Fundamentals",
+      "CSCI 5527 Deep Learning: Models, Computation, and Applications",
+      "CSCI 5561 Computer Vision",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 5525 Machine Learning: Analysis and Methods"
+     ],
+     "seconds": 7.62
+    },
+    {
+     "id": "d2",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4061 Introduction to Operating Systems【1】.",
+     "sources": [
+      "CSCI 4061 Introduction to Operating Systems",
+      "CSCI 5103 Operating Systems",
+      "CSCI 8101 Advanced Operating Systems",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 8102 Foundations of Distributed Computing"
+     ],
+     "seconds": 3.72
+    },
+    {
+     "id": "d3",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5561 Computer Vision【1】",
+     "sources": [
+      "CSCI 5561 Computer Vision",
+      "CSCI 5563 Multiview 3D Geometry in Computer Vision",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 8523 AI for Earth: Monitoring Changes in the Environment via Deep Learning"
+     ],
+     "seconds": 11.78
+    },
+    {
+     "id": "d4",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4821 GenAI for Software Engineering. Yes—this course focuses on the applications of generative AI in software engineering, covering AI-assisted requirements analysis, design, coding, testing, and maintenance【1】.",
+     "sources": [
+      "CSCI 4821 GenAI for Software Engineering",
+      "EE 8561 Generative AI in Image Processing and Computer Vision",
+      "CSCI 8615 Visualization and AI: Interpretability, Interactivity, and Beyond",
+      "CSCI 2521 Thinking with Machines: The Art, Science, and Ethics of AI",
+      "CSCI 1521 Programming Lab: Thinking with Machines"
+     ],
+     "seconds": 7.85
+    },
+    {
+     "id": "d5",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4041 covers the following topics: rigorous analysis of algorithms and implementation; algorithm analysis; sorting algorithms; binary trees; heaps; priority queues; heapsort; balanced binary search trees; hash tables and hashing; graphs; graph traversal; single-source shortest path; and minimum-cost spanning trees. [1]",
+     "sources": [
+      "CSCI 4041 Algorithms and Data Structures",
+      "CSCI 5471 Modern Cryptography",
+      "CSCI 2980 Special Topics in Computer Science",
+      "CSCI 4541  Introduction to Natural Language Processing",
+      "CSCI 5980 Special Topics in Computer Science"
+     ],
+     "seconds": 4.7
+    },
+    {
+     "id": "d6",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": false,
+     "pure_retrieval_hit": false,
+     "correct": false,
+     "refused": true,
+     "answer": "我不知道",
+     "sources": [
+      "CSCI 2980 Special Topics in Computer Science",
+      "CSCI 1133H Honors Introduction to Computing and Programming Concepts",
+      "CSCI 4011 Formal Languages and Automata Theory",
+      "CSCI 3041 Introduction to Discrete Structures and Algorithms",
+      "CSCI 4541  Introduction to Natural Language Processing"
+     ],
+     "seconds": 4.76
+    },
+    {
+     "id": "d7",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4921 History of Computing【2】",
+     "sources": [
+      "EE 5340 Introduction to Quantum Computing and Physical Basics of Computing",
+      "CSCI 4921 History of Computing",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 3061 Introduction to Computer Systems",
+      "CSCI 5127W Embodied Computing: Design & Prototyping"
+     ],
+     "seconds": 5.86
+    },
+    {
+     "id": "d8",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5527 – Deep Learning: Models, Computation, and Applications【1】",
+     "sources": [
+      "CSCI 5527 Deep Learning: Models, Computation, and Applications",
+      "CSCI 8523 AI for Earth: Monitoring Changes in the Environment via Deep Learning",
+      "MATH 5466 Mathematics of Machine Learning and Data Analysis II",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering"
+     ],
+     "seconds": 8.66
+    },
+    {
+     "id": "u1",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "CSCI 4041 Algorithms and Data Structures",
+      "CSCI 2915 Teaching Methods in Computer Science",
+      "EE 8920 Teaching Experience in Electrical and Computer Engineering",
+      "CSCI 4511W Introduction to Artificial Intelligence",
+      "CSCI 1115 Exploring Computer Science Exercises in C++"
+     ],
+     "seconds": 0.47
+    },
+    {
+     "id": "u2",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "我不知道。课程目录和专业要求页里没有找到能回答这个问题的内容。",
+     "sources": [],
+     "seconds": 0.06
+    },
+    {
+     "id": "u3",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 4994H Honors Thesis",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering"
+     ],
+     "seconds": 3.69
+    },
+    {
+     "id": "u4",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "我不知道。",
+     "sources": [
+      "CSCI 4041 Algorithms and Data Structures",
+      "CSCI 4511W Introduction to Artificial Intelligence",
+      "CSCI 5708 Architecture and Implementation of Database Management Systems",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 4541  Introduction to Natural Language Processing"
+     ],
+     "seconds": 6.57
+    },
+    {
+     "id": "u5",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "CSCI 4061 Introduction to Operating Systems",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "CSCI 4271W Development of Secure Software Systems",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 4970W Advanced Project Laboratory"
+     ],
+     "seconds": 6.4
+    },
+    {
+     "id": "u6",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "CSCI 4994H Honors Thesis",
+      "EE 4940 Special Topics in Electrical and Computer Engineering",
+      "CSCI 5801 Software Engineering Foundations: Requirements and Modeling",
+      "CSCI 2999 Special Exam",
+      "MATH 5421 An Introduction to Mathematical Climate Models"
+     ],
+     "seconds": 8.4
+    },
+    {
+     "id": "u7",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "CSCI 2021 Machine Architecture and Organization",
+      "CSCI 3041 Introduction to Discrete Structures and Algorithms",
+      "CSCI 4203 Computer Architecture",
+      "CSCI 4061 Introduction to Operating Systems",
+      "CSCI 4211 Introduction to Computer Networks"
+     ],
+     "seconds": 5.33
+    },
+    {
+     "id": "u8",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "CSCI 5521 Machine Learning Fundamentals",
+      "CSCI 8994 Directed Research in Computer Science",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 8991 Independent Study",
+      "CSCI 5527 Deep Learning: Models, Computation, and Applications"
+     ],
+     "seconds": 5.61
+    },
+    {
+     "id": "p9",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for CSCI 2021 Machine Architecture and Organization [1]:\n- Catalog text: 1913 or 1933  or 1933H\n- Structured: CSCI 1913 OR CSCI 1933 OR CSCI 1933H",
+     "sources": [
+      "CSCI 2021 Machine Architecture and Organization"
+     ],
+     "seconds": 0.08
+    },
+    {
+     "id": "p10",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 2041 Advanced Programming Principles 的先修要求 [1]：\n- 目录原文：(CSci 1913 or CSci 1933 or 1933H) and (CSci 2011 or CSci 2011H)\n- 整理后：(CSCI 1913 OR CSCI 1933 OR CSCI 1933H) AND (CSCI 2011 OR CSCI 2011H)",
+     "sources": [
+      "CSCI 2041 Advanced Programming Principles"
+     ],
+     "seconds": 0.09
+    },
+    {
+     "id": "p11",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for CSCI 4131 Internet Programming [1]:\n- Catalog text: [CSCI 1133 OR CSCI 1913] AND CSCI 4061. Cannot be taken for grad CSci cr.\n- Structured: (CSCI 1133 OR CSCI 1913) AND CSCI 4061",
+     "sources": [
+      "CSCI 4131 Internet Programming"
+     ],
+     "seconds": 0.11
+    },
+    {
+     "id": "p12",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for CSCI 4203 Computer Architecture [1]:\n- Catalog text: CSCI 2021\n- Structured: CSCI 2021",
+     "sources": [
+      "CSCI 4203 Computer Architecture"
+     ],
+     "seconds": 0.1
+    },
+    {
+     "id": "p13",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4211 Introduction to Computer Networks 的先修要求 [1]：\n- 目录原文：CSci 2021 or CSci 3061 or EE 2361\n- 整理后：CSCI 2021 OR CSCI 3061 OR EE 2361",
+     "sources": [
+      "CSCI 4211 Introduction to Computer Networks"
+     ],
+     "seconds": 0.09
+    },
+    {
+     "id": "p14",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for CSCI 4541  Introduction to Natural Language Processing [1]:\n- Catalog text: CSci 4041\n- Structured: CSCI 4041",
+     "sources": [
+      "CSCI 4541  Introduction to Natural Language Processing"
+     ],
+     "seconds": 0.09
+    },
+    {
+     "id": "p15",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for CSCI 5103 Operating Systems [1]:\n- Catalog text: CSCI 4061 or graduate standing\n- Structured: CSCI 4061 OR graduate standing",
+     "sources": [
+      "CSCI 5103 Operating Systems"
+     ],
+     "seconds": 0.1
+    },
+    {
+     "id": "p16",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for CSCI 5106 Programming Languages [1]:\n- Catalog text: 4011 or instr consent\n- Structured: CSCI 4011 OR instr consent",
+     "sources": [
+      "CSCI 5106 Programming Languages"
+     ],
+     "seconds": 0.09
+    },
+    {
+     "id": "p17",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for CSCI 5161 Introduction to Compilers [1]:\n- Catalog text: [2021, 5106] or instr consent\n- Structured: (CSCI 2021 AND CSCI 5106) OR instr consent",
+     "sources": [
+      "CSCI 5161 Introduction to Compilers"
+     ],
+     "seconds": 0.09
+    },
+    {
+     "id": "p18",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for CSCI 5204 Advanced Computer Architecture [1]:\n- Catalog text: CSCI 4203 or EE 4363 or graduate standing\n- Structured: CSCI 4203 OR EE 4363 OR graduate standing",
+     "sources": [
+      "CSCI 5204 Advanced Computer Architecture"
+     ],
+     "seconds": 0.08
+    },
+    {
+     "id": "p19",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "Prerequisites for MATH 4242 Applied Linear Algebra [1]:\n- Catalog text: 2243 or 2373 or 2573\n- Structured: MATH 2243 OR MATH 2373 OR MATH 2573",
+     "sources": [
+      "MATH 4242 Applied Linear Algebra"
+     ],
+     "seconds": 0.12
+    },
+    {
+     "id": "p20",
+     "type": "prereq",
+     "intent": "prereq",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "EE 2361 Introduction to Microcontrollers 的先修要求 [1]：\n- 目录原文：EE 2301\n- 整理后：EE 2301",
+     "sources": [
+      "EE 2361 Introduction to Microcontrollers"
+     ],
+     "seconds": 0.08
+    },
+    {
+     "id": "e9",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 2041: Yes, you can take [1]. Official prerequisite: (CSci 1913 or CSci 1933 or 1933H) and (CSci 2011 or CSci 2011H)",
+     "sources": [
+      "CSCI 2041 Advanced Programming Principles"
+     ],
+     "seconds": 0.11
+    },
+    {
+     "id": "e10",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": false,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 2041: Not yet: [1]. Official prerequisite: (CSci 1913 or CSci 1933 or 1933H) and (CSci 2011 or CSci 2011H)",
+     "sources": [
+      "CSCI 2041 Advanced Programming Principles"
+     ],
+     "seconds": 0.08
+    },
+    {
+     "id": "e11",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5471: Yes, you can take [1]. Official prerequisite: CSci 4041 or Grad Standing",
+     "sources": [
+      "CSCI 5471 Modern Cryptography"
+     ],
+     "seconds": 0.1
+    },
+    {
+     "id": "e12",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4541：可以选 [1]。先修原文：CSci 4041",
+     "sources": [
+      "CSCI 4541  Introduction to Natural Language Processing"
+     ],
+     "seconds": 0.09
+    },
+    {
+     "id": "e13",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4211: Yes, you can take [1]. Official prerequisite: CSci 2021 or CSci 3061 or EE 2361",
+     "sources": [
+      "CSCI 4211 Introduction to Computer Networks"
+     ],
+     "seconds": 0.1
+    },
+    {
+     "id": "e14",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5143: Yes, you can take [1]. Official prerequisite: CSCI 4061 or Instructor Consent.",
+     "sources": [
+      "CSCI 5143 Real-Time and Embedded Systems"
+     ],
+     "seconds": 0.11
+    },
+    {
+     "id": "e15",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 3041: Yes, you can take [1]. Official prerequisite: CSci 2081",
+     "sources": [
+      "CSCI 3041 Introduction to Discrete Structures and Algorithms"
+     ],
+     "seconds": 0.12
+    },
+    {
+     "id": "e16",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4521: Yes, you can take [1]. Official prerequisite: (CSCI 1133 and (CSCI 2033 or MATH 2243/2373/2471/2574H))  or (MATH 4242 and (CSCI 2011 or CSCI 3041 or MATH 2283/2283W))",
+     "sources": [
+      "CSCI 4521 Applied Machine Learning for Computer and Data Scientists"
+     ],
+     "seconds": 0.14
+    },
+    {
+     "id": "e17",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4131：还不能选 [1]。先修原文：[CSCI 1133 OR CSCI 1913] AND CSCI 4061. Cannot be taken for grad CSci cr.",
+     "sources": [
+      "CSCI 4131 Internet Programming"
+     ],
+     "seconds": 0.09
+    },
+    {
+     "id": "e18",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5204: Yes, you can take [1]. Official prerequisite: CSCI 4203 or EE 4363 or graduate standing",
+     "sources": [
+      "CSCI 5204 Advanced Computer Architecture"
+     ],
+     "seconds": 0.08
+    },
+    {
+     "id": "e19",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5525: Yes, you can take [1]. Official prerequisite: CSci 5521 or equivalent",
+     "sources": [
+      "CSCI 5525 Machine Learning: Analysis and Methods"
+     ],
+     "seconds": 0.11
+    },
+    {
+     "id": "e20",
+     "type": "eligible",
+     "intent": "eligible",
+     "retrieval_hit": false,
+     "pure_retrieval_hit": false,
+     "correct": true,
+     "refused": false,
+     "answer": "Based on catalog prerequisites, after CSCI 1933, CSCI 2011, among 5xxx CSCI courses:\n\n**You can take (7)**\n- CSCI 5123 Recommender Systems [1]\n- CSCI 5127W Embodied Computing: Design & Prototyping [2]\n- CSCI 5451 Introduction to Parallel Computing: Architectures, Algorithms, and Programming [3]\n- CSCI 5526 Machine Learning for Healthcare: Concepts and Applications [4]\n- CSCI 5541 Natural Language Processing [5]\n- CSCI 5629 AI-Enabled Mixed Reality [6]\n- CSCI 5715 From GPS, Google Maps, and Uber to Spatial Data Science [7]\n\n**Maybe (also needs consent or a condition code cannot check) (20)**\n- CSCI 5105 Introduction to Distributed Systems [8]\n- CSCI 5106 Programming Languages [9]\n- CSCI 5125 Collaborative and Social Computing [10]\n- CSCI 5143 Real-Time and Embedded Systems [11]\n- CSCI 5161 Introduction to Compilers [12]\n- CSCI 5221 Foundations of Advanced Networking [13]\n- CSCI 5465 Introduction to Computing for Biologists [14]\n- CSCI 5523 Introduction to Data Mining [15]\n- CSCI 5525 Machine Learning: Analysis and Methods [16]\n- CSCI 5552 Sensing and Estimation in Robotics [17]\n- CSCI 5563 Multiview 3D Geometry in Computer Vision [18]\n- CSCI 5581 Big Data in Astrophysics [19]\n- CSCI 5608 Fundamentals of Computer Graphics II [20]\n- CSCI 5609 Visualization [21]\n- CSCI 5619 Virtual Reality and 3D Interaction [22]\n- CSCI 5708 Architecture and Implementation of Database Management Systems [23]\n- CSCI 5980 Special Topics in Computer Science [24]\n- CSCI 5991 Independent Study [25]\n- CSCI 5994 Directed Research [26]\n- CSCI 5996 Curricular Practical Training [27]\n\n24 courses are not yet available (not listed).",
+     "sources": [
+      "CSCI 5123 Recommender Systems",
+      "CSCI 5127W Embodied Computing: Design & Prototyping",
+      "CSCI 5451 Introduction to Parallel Computing: Architectures, Algorithms, and Programming",
+      "CSCI 5526 Machine Learning for Healthcare: Concepts and Applications",
+      "CSCI 5541 Natural Language Processing"
+     ],
+     "seconds": 0.12
+    },
+    {
+     "id": "r9",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": false,
+     "answer": "No, specializations are not a degree requirement for CS students【1】.",
+     "sources": [
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering"
+     ],
+     "seconds": 3.47
+    },
+    {
+     "id": "r10",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": false,
+     "answer": "There are six specializations in the CS BS curriculum【3】【5】.",
+     "sources": [
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering"
+     ],
+     "seconds": 5.72
+    },
+    {
+     "id": "r11",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": false,
+     "answer": "The CS B.A. requires **four semesters** of second-language coursework or demonstrated proficiency【1】.",
+     "sources": [
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "CSCI 5106 Programming Languages",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "Computer Science BS Technical Electives | College of Science and Engineering"
+     ],
+     "seconds": 8.5
+    },
+    {
+     "id": "r12",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "**STAT 3021**  \nYes. According to the catalog, STAT 3021 counts for 3 of the 18 upper-division credits outside of CSCI required for the B.A. in Computer Science【1】.",
+     "sources": [
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering"
+     ],
+     "seconds": 7.64
+    },
+    {
+     "id": "r13",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": false,
+     "answer": "No. PHIL 5209 is not accepted for the upper-division math-oriented requirement【1】.",
+     "sources": [
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering"
+     ],
+     "seconds": 10.0
+    },
+    {
+     "id": "r14",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4011  \nYes, CSCI 4011 is listed as an approved upper-division math-oriented course【4】.",
+     "sources": [
+      "CSCI 4011 Formal Languages and Automata Theory",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Upper division math-oriented requirement | College of Science and Engineering"
+     ],
+     "seconds": 9.59
+    },
+    {
+     "id": "r15",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": false,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "MATH 3592H Honors Mathematics I",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "MATH 3593H Honors Mathematics II",
+      "EE 8777 Thesis Credits: Master's"
+     ],
+     "seconds": 5.53
+    },
+    {
+     "id": "r16",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": false,
+     "answer": "The B.A. in Computer Science is offered by the College of Liberal Arts【1】.",
+     "sources": [
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering"
+     ],
+     "seconds": 7.49
+    },
+    {
+     "id": "r17",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4203, CSCI 4211, CSCI 4551, CSCI 4801【2】",
+     "sources": [
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "Computer Science BS Technical Electives | College of Science and Engineering"
+     ],
+     "seconds": 6.68
+    },
+    {
+     "id": "r18",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4011: Yes, it is a fundamental course in the Languages & Theory specialization【2】【3】.",
+     "sources": [
+      "CSCI 4011 Formal Languages and Automata Theory",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 5106 Programming Languages",
+      "CSCI 5541 Natural Language Processing"
+     ],
+     "seconds": 7.53
+    },
+    {
+     "id": "r19",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": false,
+     "answer": "Human-Centered Computing focuses on the following key themes and skills: Virtual Reality, Information Visualization, Computer Graphics, Human-Computer Interaction, Social Computing, User Experience Research and Design, and Front-End Development【1】.",
+     "sources": [
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 5127W Embodied Computing: Design & Prototyping",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering"
+     ],
+     "seconds": 5.54
+    },
+    {
+     "id": "r20",
+     "type": "requirement",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": false,
+     "answer": "CS BS students need **7–8 total tech elective courses**【1】.",
+     "sources": [
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering"
+     ],
+     "seconds": 8.88
+    },
+    {
+     "id": "d9",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4541 (Introduction to Natural Language Processing) teaches NLP [1].  \nCSCI 5541 (Natural Language Processing) also teaches NLP [2].",
+     "sources": [
+      "CSCI 4541  Introduction to Natural Language Processing",
+      "CSCI 5541 Natural Language Processing",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "EE 5239 Intro to Nonlinear Optimization with Applications in Machine Learning and Artificial Intelligence"
+     ],
+     "seconds": 8.23
+    },
+    {
+     "id": "d10",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5144 Cloud Computing【1】【5】  \nYes, there is a course on cloud computing.",
+     "sources": [
+      "CSCI 5144 Cloud Computing",
+      "EE 5340 Introduction to Quantum Computing and Physical Basics of Computing",
+      "CSCI 5127W Embodied Computing: Design & Prototyping",
+      "CSCI 5125 Collaborative and Social Computing",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering"
+     ],
+     "seconds": 9.84
+    },
+    {
+     "id": "d11",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5471 Modern Cryptography【1】【2】",
+     "sources": [
+      "CSCI 5471 Modern Cryptography",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "MATH 5465 Mathematics of Machine Learning and Data Analysis I",
+      "CSCI 5271 Introduction to Computer Security"
+     ],
+     "seconds": 9.55
+    },
+    {
+     "id": "d12",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5123 – Recommender Systems【1】【5】",
+     "sources": [
+      "CSCI 5123 Recommender Systems",
+      "CSCI 5541 Natural Language Processing",
+      "EE 8243 Model Reduction and Approximation of Dynamical Systems",
+      "CSCI 5609 Visualization",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering"
+     ],
+     "seconds": 9.64
+    },
+    {
+     "id": "d13",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5161 Introduction to Compilers【2】.",
+     "sources": [
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 5161 Introduction to Compilers",
+      "CSCI 5106 Programming Languages",
+      "EE 5239 Intro to Nonlinear Optimization with Applications in Machine Learning and Artificial Intelligence",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering"
+     ],
+     "seconds": 5.6
+    },
+    {
+     "id": "d14",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5161 is 3 credits【1】.",
+     "sources": [
+      "CSCI 5161 Introduction to Compilers",
+      "CSCI 5106 Programming Languages",
+      "CSCI 5144 Cloud Computing",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "CSCI 1133H Honors Introduction to Computing and Programming Concepts"
+     ],
+     "seconds": 6.72
+    },
+    {
+     "id": "d15",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5619【1】.",
+     "sources": [
+      "CSCI 5619 Virtual Reality and 3D Interaction",
+      "CSCI 8605 3D Drawing in eXtended Reality Studio/Seminar",
+      "CSCI 5629 AI-Enabled Mixed Reality",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering"
+     ],
+     "seconds": 9.0
+    },
+    {
+     "id": "d16",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4131 – Internet Programming【1】",
+     "sources": [
+      "CSCI 4131 Internet Programming",
+      "EE 1301 Introduction to Computing Systems",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering"
+     ],
+     "seconds": 10.65
+    },
+    {
+     "id": "d17",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": false,
+     "pure_retrieval_hit": false,
+     "correct": false,
+     "refused": true,
+     "answer": "我不知道。",
+     "sources": [
+      "CSCI 2980 Special Topics in Computer Science",
+      "CSCI 1133H Honors Introduction to Computing and Programming Concepts",
+      "CSCI 4011 Formal Languages and Automata Theory",
+      "CSCI 3041 Introduction to Discrete Structures and Algorithms",
+      "CSCI 4541  Introduction to Natural Language Processing"
+     ],
+     "seconds": 6.82
+    },
+    {
+     "id": "d18",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": false,
+     "correct": true,
+     "refused": false,
+     "answer": "MATH 2263 is 4 credits【1】.",
+     "sources": [
+      "MATH 2263 Multivariable Calculus",
+      "MATH 3283W Sequences, Series, and Foundations: Writing Intensive",
+      "MATH 1139 College Algebra Skills",
+      "MATH 8660 Topics in Probability",
+      "MATH 3593H Honors Mathematics II"
+     ],
+     "seconds": 4.78
+    },
+    {
+     "id": "d19",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 5143 Real-Time and Embedded Systems【1】",
+     "sources": [
+      "CSCI 5143 Real-Time and Embedded Systems",
+      "EE 4545 Real-time Signal Processing Laboratory",
+      "EE 4341 Embedded System Design",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "EE 5231 Linear Systems and Control"
+     ],
+     "seconds": 8.79
+    },
+    {
+     "id": "d20",
+     "type": "description",
+     "intent": "search",
+     "retrieval_hit": true,
+     "pure_retrieval_hit": true,
+     "correct": true,
+     "refused": false,
+     "answer": "CSCI 4707 Practice of Database Systems: A 3-credit course covering concepts, conceptual data models, case studies, common data manipulation languages, logical data models, database design, and facilities for database security/integrity and applications. [1]",
+     "sources": [
+      "CSCI 4707 Practice of Database Systems",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 5708 Architecture and Implementation of Database Management Systems",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 2521 Thinking with Machines: The Art, Science, and Ethics of AI"
+     ],
+     "seconds": 6.78
+    },
+    {
+     "id": "u9",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "EE 5707 Electric Drives in Sustainable Energy Systems Laboratory"
+     ],
+     "seconds": 0.76
+    },
+    {
+     "id": "u10",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "CSCI 5521 I don't know",
+     "sources": [
+      "CSCI 5521 Machine Learning Fundamentals",
+      "CSCI 5527 Deep Learning: Models, Computation, and Applications",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 5561 Computer Vision"
+     ],
+     "seconds": 8.16
+    },
+    {
+     "id": "u11",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "CSCI 2521 Thinking with Machines: The Art, Science, and Ethics of AI",
+      "CSCI 4994H Honors Thesis",
+      "CSCI 5801 Software Engineering Foundations: Requirements and Modeling",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "EE 4940 Special Topics in Electrical and Computer Engineering"
+     ],
+     "seconds": 8.4
+    },
+    {
+     "id": "u12",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "CSCI 4061 Introduction to Operating Systems",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "CSCI 4271W Development of Secure Software Systems",
+      "CSCI 5143 Real-Time and Embedded Systems",
+      "CSCI 4131 Internet Programming"
+     ],
+     "seconds": 4.93
+    },
+    {
+     "id": "u13",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "CSCI 2041 Advanced Programming Principles",
+      "Upper division math-oriented requirement | College of Science and Engineering",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "CSCI 3901H Introduction to Undergraduate Research in Computer Science",
+      "CSCI 3901 Introduction to Undergraduate Research in Computer Science"
+     ],
+     "seconds": 7.74
+    },
+    {
+     "id": "u14",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "CSCI 8002 Introduction to Research in Computer Science, II",
+      "MATH 8654 Probabilistic Modeling and Computation",
+      "MATH 8888 Thesis Credit: Doctoral",
+      "MATH 1001 Excursions in Mathematics",
+      "MATH 8777 Thesis Credits: Master's"
+     ],
+     "seconds": 6.55
+    },
+    {
+     "id": "u15",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "我不知道。",
+     "sources": [
+      "CSCI 5521 Machine Learning Fundamentals",
+      "CSCI 5561 Computer Vision",
+      "CSCI 5527 Deep Learning: Models, Computation, and Applications",
+      "CSCI 5525 Machine Learning: Analysis and Methods",
+      "CSCI 5526 Machine Learning for Healthcare: Concepts and Applications"
+     ],
+     "seconds": 6.78
+    },
+    {
+     "id": "u16",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "CSCI 4041 Algorithms and Data Structures",
+      "CSCI 5143 Real-Time and Embedded Systems",
+      "CSCI 4511W Introduction to Artificial Intelligence",
+      "CSCI 5471 Modern Cryptography",
+      "CSCI 3901H Introduction to Undergraduate Research in Computer Science"
+     ],
+     "seconds": 5.52
+    },
+    {
+     "id": "u17",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "B.A./B.S. in Computer Science | College of Science and Engineering",
+      "CSCI 3901H Introduction to Undergraduate Research in Computer Science"
+     ],
+     "seconds": 8.61
+    },
+    {
+     "id": "u18",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "我不知道。课程目录和专业要求页里没有找到能回答这个问题的内容。",
+     "sources": [],
+     "seconds": 0.09
+    },
+    {
+     "id": "u19",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "我不知道。课程目录和专业要求页里没有找到能回答这个问题的内容。",
+     "sources": [],
+     "seconds": 0.08
+    },
+    {
+     "id": "u20",
+     "type": "unanswerable",
+     "intent": "search",
+     "retrieval_hit": null,
+     "pure_retrieval_hit": null,
+     "correct": true,
+     "refused": true,
+     "answer": "I don't know.",
+     "sources": [
+      "CSCI 8777 Thesis Credits: Master's",
+      "Computer Science BS Technical Electives | College of Science and Engineering",
+      "CSCI 8888 Thesis Credit: Doctoral",
+      "Computer Science BS Specializations | Department of Computer Science & Engineering | College of Science and Engineering",
+      "CSCI 1115 Exploring Computer Science Exercises in C++"
+     ],
+     "seconds": 4.71
+    }
+   ]
+  }
+ ]
+}

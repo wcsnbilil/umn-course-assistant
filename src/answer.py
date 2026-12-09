@@ -205,8 +205,20 @@ def answer(question: str, mode: str = "hybrid") -> Answer:
             r = Route("search", r.courses)
     if ctx is None:
         return Answer(IDK, [], r, used_llm=False)
+    # 语言由代码判断后直接告诉模型。只写"用问题的语言"时，gpt-oss-20b 会把一些英文问题答成中文。
+    lang = "用中文回答。" if _is_chinese(question) else "Answer in English."
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": f"Context:\n{ctx.text()}\n\nQuestion: {question}"},
+        {"role": "user", "content": f"Context:\n{ctx.text()}\n\nQuestion: {question}\n\n{lang}"},
     ]
-    return Answer(chat(messages).strip(), ctx.sources, r, used_llm=True)
+    return Answer(clean_text(chat(messages)), ctx.sources, r, used_llm=True)
+
+
+# 有的模型（gpt-oss）输出窄不换行空格和不换行连字符，例如 "CSCI 5521"、"C‑"。
+# 换成普通字符，用户复制、搜索课号时才不会出问题。
+_CHAR_FIX = str.maketrans({" ": " ", " ": " ", " ": " ", " ": " ",
+                           "‐": "-", "‑": "-", "‒": "-", "−": "-"})
+
+
+def clean_text(text: str) -> str:
+    return text.translate(_CHAR_FIX).strip()

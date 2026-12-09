@@ -43,3 +43,7 @@ def test_eligible_list_answer_chinese():
     a = answer_mod.answer("我修完了 CSCI 1933 和 CSCI 2011，可以选哪些 4 字头的 CSCI 课？")
     assert "CSCI 4041" in a.text and "可以选" in a.text
     assert "CSCI 4061" in a.text  # 需要老师同意 -> 列在"可能可以选"里
+
+
+def test_clean_text_fixes_unicode_spaces_and_hyphens():
+    assert answer_mod.clean_text("CSCI 5521 needs C‑ or better ") == "CSCI 5521 needs C- or better"

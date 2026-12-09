@@ -26,10 +26,20 @@ for _k in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"):
     if setting(_k):
         os.environ[_k] = setting(_k)
 
-from src.answer import answer  # noqa: E402
+from src.answer import answer, retriever  # noqa: E402
 from src.counter import incr  # noqa: E402
 
 st.set_page_config(page_title="UMN 选课问答助手", page_icon="🎓")
+
+
+@st.cache_resource(show_spinner="首次启动，正在加载检索模型（约 10 秒）...")
+def warm_up() -> bool:
+    # 第一次运行会下载约 65 MB 的向量模型。整个进程只做一次，之后所有访问者共用。
+    retriever().search("warm up", mode="hybrid", k=1)
+    return True
+
+
+warm_up()
 st.title("UMN 双城选课问答助手")
 st.caption("可以问先修课、修完某些课能选什么、CS 专业要求。回答都带出处，查不到会说不知道。")
 
