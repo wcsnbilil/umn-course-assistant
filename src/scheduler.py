@@ -88,7 +88,7 @@ def bundles(secs: list[dict], p: Prefs) -> list[list[dict]]:
             continue
         for combo in product(*by_comp.values()):
             if not _conflict([x for c in combo for x in _slots(c)]):
-                out.append(list(combo))
+                out.append(sorted(combo, key=lambda x: (x["component"] != "LEC", x["number"])))  # 讲座排前面
     return out
 
 
@@ -120,6 +120,11 @@ def _score(picks: dict[str, list[dict]], p: Prefs) -> tuple[float, list[str], li
             reasons.append("有你想要的教授：" + "、".join(hit))
     score -= 3 * len(days) + gaps / 60
     reasons.append(f"每周 {len(days)} 天有课，空档共 {gaps // 60} 小时 {gaps % 60} 分")
+    # 没有固定时间的班（多半是线上）不占时间，不扣分的话会总被排在前面。大多数人想要面授，所以扣分。
+    online = [c for c, secs in picks.items() if any(not _slots(s) for s in secs)]
+    if online:
+        score -= 10 * len(online)
+        reasons.append("线上或时间待定：" + "、".join(online))
     return score, days, reasons
 
 

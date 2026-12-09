@@ -50,3 +50,9 @@ def test_online_section_never_conflicts():
     data = {"X 1": [sec("001", "LEC", "", "", "")], "X 2": [sec("001", "LEC", "MW", "09:00", "10:00")]}
     res, problems = solve(data, Prefs(days_off={"M"} - {"M"}))
     assert not problems and len(res) == 1
+
+
+def test_in_person_preferred_over_online():
+    data = {"X 1": [sec("001", "LEC", "MW", "18:00", "20:05"), sec("003", "LEC", "", "", "")]}
+    res, _ = solve(data, Prefs())
+    assert res[0].picks["X 1"][0]["number"] == "001"

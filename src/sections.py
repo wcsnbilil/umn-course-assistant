@@ -67,7 +67,7 @@ def meeting_text(mt: dict) -> str:
 def table(secs: list[dict]) -> list[dict]:
     """课程详情页的表格行。"""
     rows = []
-    for s in secs:
+    for s in sorted(secs, key=lambda x: x["number"]):
         rows.append({
             "班级": f"{s['number']} {s['component']}",
             "时间": "；".join(meeting_text(m) for m in s["meetings"]) or "时间待定 / 线上",
