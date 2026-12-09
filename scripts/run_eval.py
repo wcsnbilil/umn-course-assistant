@@ -46,8 +46,14 @@ def answer_correct(q: dict, text: str) -> bool:
     low = text.lower()
     if q["type"] == "unanswerable":
         return any(w in low for w in IDK_WORDS)
+    # 关键词里的 "|" 表示几种写法都算，例如 "six|6"
     needed = q["gold_courses"] + q["gold_answer_keywords"]
-    return all(w.lower() in low for w in needed)
+    return all(any(alt.lower() in low for alt in w.split("|")) for w in needed)
+
+
+def is_refusal(text: str) -> bool:
+    low = text.lower()
+    return any(w in low for w in IDK_WORDS)
 
 
 def pure_retrieval_hit(q: dict, mode: str) -> bool | None:
@@ -66,7 +72,7 @@ def run_once(questions: list[dict], mode: str) -> dict:
         rows.append({
             "id": q["id"], "type": q["type"], "intent": a.route.intent if a.route else None,
             "retrieval_hit": retrieval_hit(q, a.sources), "pure_retrieval_hit": pure_retrieval_hit(q, mode),
-            "correct": answer_correct(q, a.text),
+            "correct": answer_correct(q, a.text), "refused": is_refusal(a.text),
             "answer": a.text, "sources": [s["title"] for s in a.sources[:5]],
             "seconds": round(time.time() - t, 2),
         })
@@ -75,9 +81,15 @@ def run_once(questions: list[dict], mode: str) -> dict:
     by_type: dict[str, list[bool]] = {}
     for r in rows:
         by_type.setdefault(r["type"], []).append(r["correct"])
+    answerable = [r for r in rows if r["type"] != "unanswerable"]
+    unanswerable = [r for r in rows if r["type"] == "unanswerable"]
     return {
         "retrieval_hit_rate": sum(hits) / len(hits) if hits else None,
         "pure_retrieval_hit_rate": sum(pure) / len(pure) if pure else None,
+        # 拒答正确率：资料里没有答案的题，说了"不知道"的比例（越高越好）
+        "refusal_accuracy": sum(r["refused"] for r in unanswerable) / len(unanswerable) if unanswerable else None,
+        # 误拒率：资料里有答案的题，却说了"不知道"的比例（越低越好）
+        "false_refusal_rate": sum(r["refused"] for r in answerable) / len(answerable) if answerable else None,
         "answer_accuracy": sum(r["correct"] for r in rows) / len(rows),
         "accuracy_by_type": {k: sum(v) / len(v) for k, v in by_type.items()},
         "rows": rows,
@@ -101,9 +113,15 @@ def write_summary() -> None:
         "- 系统来源命中率@5：整个系统（路由 + 结构化查询 + 检索）给出的前 5 条来源里有没有标准课号。",
         "- 纯检索命中率@5：只用检索器、不经过路由，前 5 条里有没有标准课号。用来对比三种检索模式。",
         "",
-        "| 模式 | 题数 | 运行次数 | 系统来源命中率@5 | 纯检索命中率@5 | 答案正确率（均值 ± 标准差） | 模型 | 时间 |",
-        "|---|---|---|---|---|---|---|---|",
+        "- 拒答正确率：资料里没有答案的题，回答\"不知道\"的比例（越高越好）。",
+        "- 误拒率：资料里有答案的题，却回答\"不知道\"的比例（越低越好）。",
+        "",
+        "| 模式 | 题数 | 运行次数 | 系统来源命中率@5 | 纯检索命中率@5 | 答案正确率（均值 ± 标准差） | 拒答正确率 | 误拒率 | 模型 | 时间 |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
+
+    def pct(x):
+        return "—" if x is None else f"{x:.1%}"
     for mode in MODES:
         if mode not in latest:
             continue
@@ -113,7 +131,8 @@ def write_summary() -> None:
         pure = "—" if pure is None else f"{pure:.1%}"
         lines.append(
             f"| {mode} | {d['n_questions']} | {d['runs']} | {hit} | {pure} | "
-            f"{d['answer_accuracy_mean']:.1%} ± {d['answer_accuracy_std']:.1%} | {d['model']} | {d['time']} |"
+            f"{d['answer_accuracy_mean']:.1%} ± {d['answer_accuracy_std']:.1%} | "
+            f"{pct(d.get('refusal_accuracy_mean'))} | {pct(d.get('false_refusal_rate_mean'))} | {d['model']} | {d['time']} |"
         )
     lines += ["", "## 按题型的答案正确率（均值）", "", "| 模式 | " + " | ".join(
         ["prereq", "eligible", "requirement", "description", "unanswerable"]) + " |", "|---" * 6 + "|"]
@@ -151,6 +170,9 @@ def main() -> None:
         "time": now.strftime("%Y-%m-%d %H:%M"),
         "retrieval_hit_rate_mean": hit_mean, "retrieval_hit_rate_std": hit_std,
         "pure_retrieval_hit_rate_mean": pure_mean,
+        "refusal_accuracy_mean": statistics.mean(r["refusal_accuracy"] for r in runs) if runs[0]["refusal_accuracy"] is not None else None,
+        "false_refusal_rate_mean": statistics.mean(r["false_refusal_rate"] for r in runs) if runs[0]["false_refusal_rate"] is not None else None,
+        "type_counts": {t: sum(1 for q in questions if q["type"] == t) for t in types},
         "answer_accuracy_mean": acc_mean, "answer_accuracy_std": acc_std,
         "accuracy_by_type_mean": {t: statistics.mean(r["accuracy_by_type"][t] for r in runs) for t in types},
         "note": "检索是确定性的，多次运行命中率相同；正确率差异来自 LLM 生成。",

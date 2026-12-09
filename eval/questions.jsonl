@@ -38,3 +38,63 @@
 {"id": "u6", "type": "unanswerable", "question": "What are the prerequisites for CSCI 9999?", "gold_courses": [], "gold_answer_keywords": []}
 {"id": "u7", "type": "unanswerable", "question": "Which room is CSCI 2021 held in?", "gold_courses": [], "gold_answer_keywords": []}
 {"id": "u8", "type": "unanswerable", "question": "What do students say about the CSCI 5521 professor on Rate My Professors?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "p9", "type": "prereq", "question": "What are the prerequisites for CSCI 2021?", "gold_courses": ["CSCI 2021"], "gold_answer_keywords": ["CSCI 1933"]}
+{"id": "p10", "type": "prereq", "question": "CSCI 2041 的先修课有哪些？", "gold_courses": ["CSCI 2041"], "gold_answer_keywords": ["CSCI 2011"]}
+{"id": "p11", "type": "prereq", "question": "What is the prerequisite for CSCI 4131?", "gold_courses": ["CSCI 4131"], "gold_answer_keywords": ["CSCI 4061"]}
+{"id": "p12", "type": "prereq", "question": "prerequisites of CSCI 4203", "gold_courses": ["CSCI 4203"], "gold_answer_keywords": ["CSCI 2021"]}
+{"id": "p13", "type": "prereq", "question": "CSCI 4211 需要先修什么？", "gold_courses": ["CSCI 4211"], "gold_answer_keywords": ["CSCI 2021"]}
+{"id": "p14", "type": "prereq", "question": "What are the prerequisites for CSCI 4541?", "gold_courses": ["CSCI 4541"], "gold_answer_keywords": ["CSCI 4041"]}
+{"id": "p15", "type": "prereq", "question": "What is required before taking CSCI 5103?", "gold_courses": ["CSCI 5103"], "gold_answer_keywords": ["CSCI 4061"]}
+{"id": "p16", "type": "prereq", "question": "What is the prerequisite for CSCI 5106?", "gold_courses": ["CSCI 5106"], "gold_answer_keywords": ["CSCI 4011"]}
+{"id": "p17", "type": "prereq", "question": "What are the prerequisites for CSCI 5161?", "gold_courses": ["CSCI 5161"], "gold_answer_keywords": ["CSCI 2021", "CSCI 5106"]}
+{"id": "p18", "type": "prereq", "question": "CSCI 5204 prerequisite?", "gold_courses": ["CSCI 5204"], "gold_answer_keywords": ["CSCI 4203", "EE 4363"]}
+{"id": "p19", "type": "prereq", "question": "What are the prerequisites for MATH 4242?", "gold_courses": ["MATH 4242"], "gold_answer_keywords": ["MATH 2243"]}
+{"id": "p20", "type": "prereq", "question": "EE 2361 的先修是什么？", "gold_courses": ["EE 2361"], "gold_answer_keywords": ["EE 2301"]}
+{"id": "e9", "type": "eligible", "question": "I took CSCI 1913 and CSCI 2011. Can I take CSCI 2041?", "gold_courses": ["CSCI 2041"], "gold_answer_keywords": ["yes"]}
+{"id": "e10", "type": "eligible", "question": "I completed CSCI 1913 only. Can I take CSCI 2041?", "gold_courses": ["CSCI 2041"], "gold_answer_keywords": ["not yet"]}
+{"id": "e11", "type": "eligible", "question": "I've taken CSCI 4041. Can I take CSCI 5471?", "gold_courses": ["CSCI 5471"], "gold_answer_keywords": ["yes"]}
+{"id": "e12", "type": "eligible", "question": "修完 CSCI 4041 能选 CSCI 4541 吗？", "gold_courses": ["CSCI 4541"], "gold_answer_keywords": ["可以选"]}
+{"id": "e13", "type": "eligible", "question": "I took CSCI 2021. Can I take CSCI 4211?", "gold_courses": ["CSCI 4211"], "gold_answer_keywords": ["yes"]}
+{"id": "e14", "type": "eligible", "question": "I completed CSCI 4061. Can I take CSCI 5143?", "gold_courses": ["CSCI 5143"], "gold_answer_keywords": ["yes"]}
+{"id": "e15", "type": "eligible", "question": "I took CSCI 2081. Can I take CSCI 3041?", "gold_courses": ["CSCI 3041"], "gold_answer_keywords": ["yes"]}
+{"id": "e16", "type": "eligible", "question": "I completed CSCI 1133, CSCI 2033 and CSCI 2011, can I take CSCI 4521?", "gold_courses": ["CSCI 4521"], "gold_answer_keywords": ["yes"]}
+{"id": "e17", "type": "eligible", "question": "修完 CSCI 4061 能选 CSCI 4131 吗？", "gold_courses": ["CSCI 4131"], "gold_answer_keywords": ["还不能选"]}
+{"id": "e18", "type": "eligible", "question": "I took CSCI 4203. Can I take CSCI 5204?", "gold_courses": ["CSCI 5204"], "gold_answer_keywords": ["yes"]}
+{"id": "e19", "type": "eligible", "question": "I have taken CSCI 5521. Can I take CSCI 5525?", "gold_courses": ["CSCI 5525"], "gold_answer_keywords": ["yes"]}
+{"id": "e20", "type": "eligible", "question": "I took CSCI 1933 and CSCI 2011. Which 5xxx CSCI courses can I take?", "gold_courses": ["CSCI 5715"], "gold_answer_keywords": ["you can take"]}
+{"id": "r9", "type": "requirement", "question": "Are specializations a degree requirement for CS students?", "gold_courses": [], "gold_answer_keywords": ["not"]}
+{"id": "r10", "type": "requirement", "question": "How many specializations are there in the CS BS curriculum?", "gold_courses": [], "gold_answer_keywords": ["six|6"]}
+{"id": "r11", "type": "requirement", "question": "How many semesters of second language does the CS BA require?", "gold_courses": [], "gold_answer_keywords": ["four|4"]}
+{"id": "r12", "type": "requirement", "question": "Does STAT 3021 count toward the CS BA's 18 upper division credits outside CSCI?", "gold_courses": ["STAT 3021"], "gold_answer_keywords": ["yes"]}
+{"id": "r13", "type": "requirement", "question": "Can PHIL 5209 be used for the upper division math requirement?", "gold_courses": [], "gold_answer_keywords": ["no|not"]}
+{"id": "r14", "type": "requirement", "question": "Is CSCI 4011 an approved upper division math-oriented course?", "gold_courses": ["CSCI 4011"], "gold_answer_keywords": ["yes"]}
+{"id": "r15", "type": "requirement", "question": "At most how many 5xxx-level courses per semester do advisors recommend?", "gold_courses": [], "gold_answer_keywords": ["two|2"]}
+{"id": "r16", "type": "requirement", "question": "Which college offers the computer science B.A. degree?", "gold_courses": [], "gold_answer_keywords": ["Liberal Arts"]}
+{"id": "r17", "type": "requirement", "question": "Which courses are fundamental technical electives for the Computer Systems specialization?", "gold_courses": ["CSCI 4203", "CSCI 4211"], "gold_answer_keywords": []}
+{"id": "r18", "type": "requirement", "question": "Is CSCI 4011 a fundamental course in the Languages & Theory specialization?", "gold_courses": ["CSCI 4011"], "gold_answer_keywords": ["yes"]}
+{"id": "r19", "type": "requirement", "question": "What are the key themes and skills of the Human-Centered Computing area?", "gold_courses": [], "gold_answer_keywords": ["Virtual Reality"]}
+{"id": "r20", "type": "requirement", "question": "How many total tech elective courses do CS BS students need?", "gold_courses": [], "gold_answer_keywords": ["7"]}
+{"id": "d9", "type": "description", "question": "Which undergraduate course teaches natural language processing?", "gold_courses": ["CSCI 4541"], "gold_answer_keywords": []}
+{"id": "d10", "type": "description", "question": "Is there a course on cloud computing?", "gold_courses": ["CSCI 5144"], "gold_answer_keywords": []}
+{"id": "d11", "type": "description", "question": "Which course covers modern cryptography?", "gold_courses": ["CSCI 5471"], "gold_answer_keywords": []}
+{"id": "d12", "type": "description", "question": "Which course is about recommender systems?", "gold_courses": ["CSCI 5123"], "gold_answer_keywords": []}
+{"id": "d13", "type": "description", "question": "Which course teaches how to build compilers?", "gold_courses": ["CSCI 5161"], "gold_answer_keywords": []}
+{"id": "d14", "type": "description", "question": "How many credits is CSCI 5161?", "gold_courses": ["CSCI 5161"], "gold_answer_keywords": ["3"]}
+{"id": "d15", "type": "description", "question": "Which course covers virtual reality and 3D interaction?", "gold_courses": ["CSCI 5619"], "gold_answer_keywords": []}
+{"id": "d16", "type": "description", "question": "Which course teaches internet programming?", "gold_courses": ["CSCI 4131"], "gold_answer_keywords": []}
+{"id": "d17", "type": "description", "question": "哪门课讲计算机网络？", "gold_courses": ["CSCI 4211"], "gold_answer_keywords": []}
+{"id": "d18", "type": "description", "question": "How many credits is MATH 2263?", "gold_courses": ["MATH 2263"], "gold_answer_keywords": ["4"]}
+{"id": "d19", "type": "description", "question": "Which course covers real-time and embedded systems?", "gold_courses": ["CSCI 5143"], "gold_answer_keywords": []}
+{"id": "d20", "type": "description", "question": "What is CSCI 4707 about?", "gold_courses": ["CSCI 4707"], "gold_answer_keywords": ["database"]}
+{"id": "u9", "type": "unanswerable", "question": "When does registration for spring 2027 open?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u10", "type": "unanswerable", "question": "How long is the waitlist for CSCI 5521?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u11", "type": "unanswerable", "question": "What are the prerequisites for CSCI 1000?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u12", "type": "unanswerable", "question": "What textbook does CSCI 4061 use?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u13", "type": "unanswerable", "question": "How many students are enrolled in CSCI 2041 this fall?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u14", "type": "unanswerable", "question": "What is the prerequisite for PSY 1001?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u15", "type": "unanswerable", "question": "CSCI 5521 的老师是谁？", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u16", "type": "unanswerable", "question": "What time does the CSCI 4041 lecture meet?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u17", "type": "unanswerable", "question": "What is the acceptance rate into the CS major?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u18", "type": "unanswerable", "question": "Where can I park on campus?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u19", "type": "unanswerable", "question": "What is the weather in Minneapolis today?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u20", "type": "unanswerable", "question": "Which CSCI courses will be offered in summer 2027?", "gold_courses": [], "gold_answer_keywords": []}
