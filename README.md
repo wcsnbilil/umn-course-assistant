@@ -8,6 +8,15 @@
 
 每个回答都带出处（课号 + 官方页面链接）。资料里查不到就回答"我不知道"。
 
+网站还有这些页面（左侧边栏切换）：
+
+- **课程目录 / 课程详情**：搜课，看先修课、学完能解锁哪些课、这学期的开课时间和教授。
+- **自动排课**：一句话说要什么课、什么教授、什么时间（例如"周五不上课，10 点以后开始"），给出几种不冲突的周课表。模型只把这句话翻译成约束，冲突检查和搜索由代码完成（`src/scheduler.py`）。
+- **教授**：这学期谁教哪些课，附 Rate My Professors 链接。RMP 的条款不允许抓取，所以只给链接，不显示它的评分；历年给分同理只链接到 Gopher Grades。
+- **评测与数据**：直接读 `results/summary.md`，网页上的数字和评测结果一致。
+
+开课时间来自 courses.umn.edu 公开接口（不登录），由 `scripts/build_sections.py` 整理成 `data/sections.json`，不存教师邮箱。
+
 **在线试用**：https://umn-course-assistant-kfacm45x5qspwptg66kxii.streamlit.app/ （Streamlit Community Cloud 免费版，一段时间没人访问会休眠，打开后等几十秒唤醒。开放类问题用 Groq 免费额度，额度用完时会提示稍后再试。）
 
 数据只用 UMN 公开数据，不登录。覆盖 CSCI、MATH、EE 三个学科（共 493 门课）和 CS&E 系的 4 个专业要求页。
