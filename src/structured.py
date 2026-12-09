@@ -1,0 +1,92 @@
+"""结构化查询：直接查 SQLite，不经过向量检索。
+
+为什么单独一层：先修和"能不能选"是确定的逻辑问题，答案必须可复现。
+这里的结果会原样交给 LLM 组织语言，LLM 不负责判断。
+"""
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+
+from src.config import DB_PATH
+from src.prereq_parser import evaluate, to_text
+
+CODE_RE = re.compile(r"\b([A-Za-z]{2,5})\s*(\d{4}[A-Za-z]?)\b")
+
+
+def normalize(code: str) -> str:
+    """"csci4041" / "CSCI 4041" / "Csci  4041" -> "CSCI 4041"。"""
+    m = CODE_RE.search(code or "")
+    if not m:
+        return (code or "").strip().upper()
+    return f"{m.group(1).upper()} {m.group(2).upper()}"
+
+
+def connect(path=DB_PATH) -> sqlite3.Connection:
+    con = sqlite3.connect(path)
+    con.row_factory = sqlite3.Row
+    return con
+
+
+_con: sqlite3.Connection | None = None
+
+
+def _db(con: sqlite3.Connection | None) -> sqlite3.Connection:
+    global _con
+    if con is not None:
+        return con
+    if _con is None:
+        _con = connect()
+    return _con
+
+
+def get_course(code: str, con: sqlite3.Connection | None = None) -> dict | None:
+    row = _db(con).execute("SELECT * FROM courses WHERE code = ?", (normalize(code),)).fetchone()
+    return dict(row) if row else None
+
+
+def get_prereqs(code: str, con: sqlite3.Connection | None = None) -> dict | None:
+    """返回 {code, title, url, text: 原文, tree, readable: 树转回的文字}。课不存在返回 None。"""
+    c = get_course(code, con)
+    if c is None:
+        return None
+    tree = json.loads(c["prereq_json"]) if c["prereq_json"] else None
+    return {
+        "code": c["code"],
+        "title": c["title"],
+        "url": c["url"],
+        "text": c["prereq_text"] or "",
+        "tree": tree,
+        "readable": to_text(tree),
+        "warnings": json.loads(c["parse_warnings"]) if c["parse_warnings"] else [],
+    }
+
+
+def eligible_courses(
+    completed: set[str],
+    level_prefix: str = "4",
+    subject: str | None = None,
+    con: sqlite3.Connection | None = None,
+) -> dict[str, list[dict]]:
+    """按先修树把课分成三组：能选 / 可能能选（需要同意等，代码判断不了）/ 不能选。
+
+    已修过的课不出现在结果里。只看课号以 level_prefix 开头的课。
+    """
+    done = {normalize(c) for c in completed}
+    sql = "SELECT code, title, url, prereq_text, prereq_json FROM courses WHERE number LIKE ?"
+    args: list = [f"{level_prefix}%"]
+    if subject:
+        sql += " AND subject = ?"
+        args.append(subject.upper())
+    groups: dict[str, list[dict]] = {"eligible": [], "maybe": [], "not_eligible": []}
+    for row in _db(con).execute(sql + " ORDER BY code", args):
+        if row["code"] in done:
+            continue
+        tree = json.loads(row["prereq_json"]) if row["prereq_json"] else None
+        result = evaluate(tree, done)
+        item = {"code": row["code"], "title": row["title"], "url": row["url"],
+                "prereq_text": row["prereq_text"] or ""}
+        key = "eligible" if result is True else "maybe" if result is None else "not_eligible"
+        groups[key].append(item)
+    return groups
