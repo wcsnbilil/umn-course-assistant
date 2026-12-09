@@ -83,7 +83,9 @@ def _split_top_level(text: str, sep: str) -> list[str]:
 
 
 def drop_recommended(text: str) -> str:
-    """"A; B recommended" 里的 B 只是建议，不是要求。按分号切开，去掉含 recommended 的段。"""
+    """"A; B recommended" 和 "A (B recommended but not required)" 里的 B 只是建议，不是要求。
+    先去掉含 recommend 的括号，再按分号切开，去掉含 recommended 的段。"""
+    text = re.sub(r"[(\[][^()\[\]]*recommend[^()\[\]]*[)\]]", " ", text, flags=re.IGNORECASE)
     parts = [p for p in text.split(";") if "recommend" not in p.lower()]
     return ";".join(parts)
 

@@ -108,6 +108,11 @@ def test_real_math4653_recommended_is_not_required():
     assert evaluate(r.tree, {"MATH 2263"}) is True
 
 
+def test_real_csci4271w_parenthetical_recommended():
+    r = parse_prereq("CSCI 3081W (CSCI 4061 recommended but not required)", default_subject="CSCI")
+    assert r.tree == {"course": "CSCI 3081W"}
+
+
 def test_unparseable_text_is_unknown_not_eligible():
     # MATH 5445 原文。一个课号都没有，不能当成"没有先修"。
     r = parse_prereq("Linear algebra, differential equations", default_subject="MATH")

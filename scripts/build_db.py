@@ -41,16 +41,20 @@ CREATE TABLE prereq_edges (
 );
 """
 
-PREREQ_SPLIT = re.compile(r"\bprereq(?:uisites?)?\s*:", re.IGNORECASE)
+# "prereq:" 最常见；也有 "co-requisite: CSci 4041"（CSCI 4511W）。
+# 共同修读（coreq）当作先修处理，偏保守：没修过就判"不能选"。写在 README 已知问题里。
+PREREQ_SPLIT = re.compile(r"\b(prereq(?:uisites?)?|co-?req(?:uisites?)?)\s*:", re.IGNORECASE)
 
 
 def split_prereq(description: str) -> tuple[str, str]:
-    """描述末尾的 "prereq: ..." 拆出来。按最后一次出现拆，前面是描述。"""
-    matches = list(PREREQ_SPLIT.finditer(description or ""))
-    if not matches:
+    """把描述末尾的 "prereq: ..." 拆出来。从第一次出现处拆，前面是描述。"""
+    m = PREREQ_SPLIT.search(description or "")
+    if not m:
         return (description or "").strip(), ""
-    m = matches[-1]
-    return description[: m.start()].strip(), description[m.end():].strip()
+    rest = description[m.end():].strip()
+    if m.group(1).lower().startswith("co"):
+        rest = f"coreq {rest}"  # 保留"共同修读"的信息，解析器会设 concurrent_ok
+    return description[: m.start()].strip(), rest
 
 
 def credits_text(c: dict) -> str:
