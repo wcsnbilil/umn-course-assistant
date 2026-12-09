@@ -5,5 +5,7 @@ __pycache__/
 .streamlit/secrets.toml
 data/raw/
 data/*.db
-data/index/
+# 课程库和检索索引要提交：Streamlit Cloud 部署时直接用，不在线上重新抓取。
+# 计数库 data/counter.db 仍然不提交。
+!data/courses.db
 .pytest_cache/
