@@ -35,7 +35,11 @@ These 100 questions were also used to tune the system, so treat them as a develo
 | Questions with no answer in the data, where it correctly said "I don't know" (20 questions) | **100%** |
 | Made-up answers among the wrong ones | **0** |
 
-**Held-out check.** A 100-question set you tune on will always look good. So I wrote 32 new questions in messier, real-student wording (`eval/heldout.jsonl`) and committed them before changing any code. They found a real bug: "can I take 4061 if I took 2021" was answered "Not yet" with full confidence, because the router expected the courses in the other order. The 40 dev questions never caught it. That bug and three similar gaps are fixed, and the questions are now regression tests. The full held-out run with the LLM is still to do.
+**Held-out check.** A 100-question set you tune on will always look good. So I wrote 32 new questions in messier, real-student wording (`eval/heldout.jsonl`) and committed them before changing any code. They found a real bug: "can I take 4061 if I took 2021" was answered "Not yet" with full confidence, because the router expected the courses in the other order. The 40 dev questions never caught it. That bug and three similar gaps are fixed, and the questions are now regression tests.
+
+Held-out results (hybrid search, 1 run each): `qwen2.5:7b` 96.9%, `gpt-oss-20b` 93.8%, `gpt-oss-120b` 96.9%. Every model said "I don't know" on all unanswerable questions, and none refused an answerable one. Since I looked at these questions while fixing bugs, they are no longer a clean held-out set; the next round needs new questions.
+
+**Chinese questions.** Users of the live site said it answered "I don't know" to almost everything. The cause was not the LLM: the search model only reads English, so Chinese questions retrieved unrelated courses, and the LLM correctly refused. Chinese open questions are now translated to English before search. With that fix and `gpt-oss-120b`, the dev set reached 97% with a 1.2% false-refusal rate (was 3.6%-4.8%).
 The dev numbers above are from 2026-12-09. Since then, 4 questions about class times moved from "no answer in the data" to answerable, because the chat now uses the schedule data.
 
 All wrong answers were cases where the assistant could not find the information or said "I don't know". None were invented facts. Full results are in [`results/summary.md`](results/summary.md).
@@ -117,7 +121,7 @@ What the experiments showed:
 - Assumes the user is an undergraduate.
 - Conditions like "instructor consent" give a "maybe" answer.
 - Co-requisites are treated as prerequisites (cautious).
-- The embedding model is English-only, so some Chinese content questions miss. The 2 such questions in the test set failed for both models.
+- The embedding model is English-only. Chinese open questions are translated by the LLM before search, which costs one extra LLM call.
 - Sometimes says "I don't know" when the answer was in the context (3.8% to 5% of answerable questions).
 - Data is a one-time snapshot of Spring 2027. The official catalog is the final word.
 
