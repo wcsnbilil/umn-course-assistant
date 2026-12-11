@@ -1,0 +1,32 @@
+{"id": "h1", "type": "prereq", "question": "What do I need before taking CSCI 4131?", "gold_courses": ["CSCI 4131"], "gold_answer_keywords": ["CSCI 4061"]}
+{"id": "h2", "type": "prereq", "question": "what should i take before 4211", "gold_courses": ["CSCI 4211"], "gold_answer_keywords": ["CSCI 2021"]}
+{"id": "h3", "type": "prereq", "question": "CSCI 5302 需要先修什么", "gold_courses": ["CSCI 5302"], "gold_answer_keywords": ["CSCI 2033"]}
+{"id": "h4", "type": "prereq", "question": "prereqs for csci 2041 and csci 2021?", "gold_courses": ["CSCI 2041", "CSCI 2021"], "gold_answer_keywords": ["CSCI 2011", "CSCI 1933"]}
+{"id": "h5", "type": "prereq", "question": "Does CSCI 5801 have any prerequisites?", "gold_courses": ["CSCI 5801"], "gold_answer_keywords": ["CSCI 3081"]}
+{"id": "h6", "type": "prereq", "question": "MATH 2263 prereq?", "gold_courses": ["MATH 2263"], "gold_answer_keywords": ["1272"]}
+{"id": "h7", "type": "eligible", "question": "can i take 4061 if i took 2021", "gold_courses": ["CSCI 4061"], "gold_answer_keywords": ["maybe"]}
+{"id": "h8", "type": "eligible", "question": "Can I take CSCI 4211 after CSCI 2021?", "gold_courses": ["CSCI 4211"], "gold_answer_keywords": ["yes"]}
+{"id": "h9", "type": "eligible", "question": "I've done 1913 and 2011. Can I take 2041?", "gold_courses": ["CSCI 2041"], "gold_answer_keywords": ["yes"]}
+{"id": "h10", "type": "eligible", "question": "我上了 1933 和 2011，能不能上 4041？", "gold_courses": ["CSCI 4041"], "gold_answer_keywords": ["可以选"]}
+{"id": "h11", "type": "eligible", "question": "I passed CSCI 1133. Can I take CSCI 1933?", "gold_courses": ["CSCI 1933"], "gold_answer_keywords": ["MATH 1271"]}
+{"id": "h12", "type": "eligible", "question": "Am I eligible for CSCI 4131 if I completed CSCI 1133 and CSCI 4061?", "gold_courses": ["CSCI 4131"], "gold_answer_keywords": ["yes"]}
+{"id": "h13", "type": "eligible", "question": "修过 CSCI 4041，可以选 CSCI 5523 吗？", "gold_courses": ["CSCI 5523"], "gold_answer_keywords": ["可以选"]}
+{"id": "h14", "type": "eligible", "question": "I took CSCI 2021, CSCI 2041 and CSCI 2011, which 3xxx CSCI courses can I take?", "gold_courses": ["CSCI 3081W"], "gold_answer_keywords": ["maybe"]}
+{"id": "h15", "type": "section", "question": "Who teaches CSCI 4041 in spring 2027?", "gold_courses": ["CSCI 4041"], "gold_answer_keywords": ["Joy Upton-Azzam"]}
+{"id": "h16", "type": "section", "question": "When does the CSCI 4061 lecture meet?", "gold_courses": ["CSCI 4061"], "gold_answer_keywords": ["4:00 PM"]}
+{"id": "h17", "type": "section", "question": "CSCI 2021 的老师是谁？", "gold_courses": ["CSCI 2021"], "gold_answer_keywords": ["Andy Exley"]}
+{"id": "h18", "type": "section", "question": "What time is CSCI 5521 next semester?", "gold_courses": ["CSCI 5521"], "gold_answer_keywords": ["1:00 PM"]}
+{"id": "h19", "type": "description", "question": "Which class is about animation and planning in games?", "gold_courses": ["CSCI 5611"], "gold_answer_keywords": []}
+{"id": "h20", "type": "description", "question": "Is there an undergrad course about databases?", "gold_courses": ["CSCI 4707"], "gold_answer_keywords": []}
+{"id": "h21", "type": "description", "question": "Which course teaches how to develop secure software?", "gold_courses": ["CSCI 4271W"], "gold_answer_keywords": []}
+{"id": "h22", "type": "description", "question": "how many credits is csci 4131", "gold_courses": ["CSCI 4131"], "gold_answer_keywords": ["3"]}
+{"id": "h23", "type": "description", "question": "哪门本科课讲人工智能？", "gold_courses": ["CSCI 4511W"], "gold_answer_keywords": []}
+{"id": "h24", "type": "requirement", "question": "Does MATH 5651 satisfy the upper division math requirement for the CS BS?", "gold_courses": ["MATH 5651"], "gold_answer_keywords": ["yes"]}
+{"id": "h25", "type": "requirement", "question": "Is CSCI 4115 a fundamental elective for Human-Centered Computing?", "gold_courses": ["CSCI 4115"], "gold_answer_keywords": ["yes"]}
+{"id": "h26", "type": "requirement", "question": "CSCI 4203 is a fundamental course in which CS specialization?", "gold_courses": ["CSCI 4203"], "gold_answer_keywords": ["Computer Systems"]}
+{"id": "h27", "type": "requirement", "question": "Is MATH 4990 automatically approved for the upper division math requirement?", "gold_courses": ["MATH 4990"], "gold_answer_keywords": ["syllabus"]}
+{"id": "h28", "type": "unanswerable", "question": "What are the office hours for the CSCI 4041 professor?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "h29", "type": "unanswerable", "question": "How hard is CSCI 4041 compared to 4061?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "h30", "type": "unanswerable", "question": "What are the prerequisites for CSCI 4999?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "h31", "type": "unanswerable", "question": "Who teaches CSCI 4041 in fall 2027?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "h32", "type": "unanswerable", "question": "Is the rec center open on Sunday?", "gold_courses": [], "gold_answer_keywords": []}
