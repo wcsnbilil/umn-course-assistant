@@ -23,6 +23,8 @@ from src.config import DATA
 PATH = DATA / "sections.json"
 DAYS = ["M", "T", "W", "R", "F", "S", "U"]  # UMN 的写法：R 是周四，U 是周日
 DAY_CN = {"M": "周一", "T": "周二", "W": "周三", "R": "周四", "F": "周五", "S": "周六", "U": "周日"}
+DAY_EN = {"M": "Mon", "T": "Tue", "W": "Wed", "R": "Thu", "F": "Fri", "S": "Sat", "U": "Sun"}
+TBA = {"zh": "时间待定 / 线上", "en": "TBA / online"}
 
 
 @lru_cache(maxsize=1)
@@ -57,23 +59,25 @@ def fmt_time(hhmm: str) -> str:
     return f"{(h - 1) % 12 + 1}:{mm:02d} {'AM' if h < 12 else 'PM'}"
 
 
-def meeting_text(mt: dict) -> str:
+def meeting_text(mt: dict, lang: str = "zh") -> str:
     if not mt.get("days") or not mt.get("start"):
-        return "时间待定 / 线上"
+        return TBA[lang]
     days = "".join(mt["days"])
     return f"{days} {fmt_time(mt['start'])}–{fmt_time(mt['end'])}"
 
 
-def table(secs: list[dict]) -> list[dict]:
-    """课程详情页的表格行。"""
+def table(secs: list[dict], lang: str = "zh") -> list[dict]:
+    """课程详情页的表格行。lang 是界面语言（zh / en），只影响列名和“待定”这类字。"""
+    zh = lang == "zh"
+    sep, comma = ("；", "、") if zh else ("; ", ", ")
     rows = []
     for s in sorted(secs, key=lambda x: x["number"]):
         rows.append({
-            "班级": f"{s['number']} {s['component']}",
-            "时间": "；".join(meeting_text(m) for m in s["meetings"]) or "时间待定 / 线上",
-            "地点": "；".join(m.get("location") or "" for m in s["meetings"]).strip("；"),
-            "教授": "、".join(s["instructors"]) or "待定",
-            "方式": s.get("mode", ""),
+            "班级" if zh else "Section": f"{s['number']} {s['component']}",
+            "时间" if zh else "Time": sep.join(meeting_text(m, lang) for m in s["meetings"]) or TBA[lang],
+            "地点" if zh else "Room": sep.join(m.get("location") or "" for m in s["meetings"]).strip(sep),
+            "教授" if zh else "Instructor": comma.join(s["instructors"]) or ("待定" if zh else "TBA"),
+            "方式" if zh else "Mode": s.get("mode", ""),
             "Class #": s["class_number"],
         })
     return rows

@@ -72,7 +72,7 @@ def gophergrades_course_url(code: str) -> str:
 _COLORS = ["#E8F0FE", "#FCE8E6", "#E6F4EA", "#FEF7E0", "#F3E8FD", "#E4F7FB"]
 
 
-def week_calendar(picks: dict[str, list[dict]], start_h: int = 8, end_h: int = 21) -> str:
+def week_calendar(picks: dict[str, list[dict]], start_h: int = 8, end_h: int = 21, lang: str = "zh") -> str:
     """把一个课表画成周一到周五的网格（纯 HTML/CSS，st.html 显示）。"""
     import html as _h
     from src.sections import fmt_time, to_minutes
@@ -80,7 +80,8 @@ def week_calendar(picks: dict[str, list[dict]], start_h: int = 8, end_h: int = 2
     px_per_min, top0 = 0.8, start_h * 60
     height = int((end_h - start_h) * 60 * px_per_min)
     days = ["M", "T", "W", "R", "F"]
-    names = {"M": "周一", "T": "周二", "W": "周三", "R": "周四", "F": "周五"}
+    from src.sections import DAY_CN, DAY_EN
+    names = DAY_CN if lang == "zh" else DAY_EN
     cols = []
     for d in days:
         blocks = []
@@ -102,7 +103,9 @@ def week_calendar(picks: dict[str, list[dict]], start_h: int = 8, end_h: int = 2
                     f"{(h - 1) % 12 + 1}{'a' if h < 12 else 'p'}</div>" for h in range(start_h, end_h))
     online = [f"{_h.escape(c)} {s['component']}" for c, secs in picks.items() for s in secs
               if not any(m.get("days") and m.get("start") for m in s.get("meetings", []))]
-    extra = f"<div style='font-size:12px;color:#5D5D5D;margin-top:8px'>没有固定时间（线上等）：{'、'.join(online)}</div>" if online else ""
+    label = "没有固定时间（线上等）：" if lang == "zh" else "No fixed time (online, etc.): "
+    extra = (f"<div style='font-size:12px;color:#5D5D5D;margin-top:8px'>{label}{('、' if lang == 'zh' else ', ').join(online)}</div>"
+             if online else "")
     return (f"<div style='font-family:Inter,\"Noto Sans SC\",sans-serif;border:1px solid #E5E5E5;border-radius:16px;padding:12px'>"
             f"<div style='display:grid;grid-template-columns:28px repeat(5,minmax(0,1fr));position:relative'>"
             f"<div style='position:relative'>{hours}</div>{''.join(cols)}</div>{extra}</div>")
