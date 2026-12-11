@@ -104,7 +104,8 @@ def _conflict(slots: list[tuple[str, int, int]]) -> bool:
     return False
 
 
-def _score(picks: dict[str, list[dict]], p: Prefs) -> tuple[float, list[str], list[str]]:
+def _score(picks: dict[str, list[dict]], p: Prefs, lang: str = "zh") -> tuple[float, list[str], list[str]]:
+    zh = lang == "zh"
     slots = [x for secs in picks.values() for s in secs for x in _slots(s)]
     days = sorted({d for d, _, _ in slots}, key="MTWRFSU".index)
     gaps = 0
@@ -117,28 +118,33 @@ def _score(picks: dict[str, list[dict]], p: Prefs) -> tuple[float, list[str], li
                       if _name_match(i, p.want_instructors)})
         score += 10 * len(hit)
         if hit:
-            reasons.append("有你想要的教授：" + "、".join(hit))
+            reasons.append("有你想要的教授：" + "、".join(hit) if zh else "Has the instructors you want: " + ", ".join(hit))
     score -= 3 * len(days) + gaps / 60
-    reasons.append(f"每周 {len(days)} 天有课，空档共 {gaps // 60} 小时 {gaps % 60} 分")
+    reasons.append(f"每周 {len(days)} 天有课，空档共 {gaps // 60} 小时 {gaps % 60} 分" if zh
+                   else f"Classes {len(days)} days a week, {gaps // 60} h {gaps % 60} min of gaps")
     # 没有固定时间的班（多半是线上）不占时间，不扣分的话会总被排在前面。大多数人想要面授，所以扣分。
     online = [c for c, secs in picks.items() if any(not _slots(s) for s in secs)]
     if online:
         score -= 10 * len(online)
-        reasons.append("线上或时间待定：" + "、".join(online))
+        reasons.append("线上或时间待定：" + "、".join(online) if zh else "Online or TBA: " + ", ".join(online))
     return score, days, reasons
 
 
-def solve(course_sections: dict[str, list[dict]], p: Prefs, top: int = 5) -> tuple[list[Schedule], dict[str, str]]:
-    """返回 (排好序的课表, 排不进的原因)。原因按课号给，方便页面告诉用户哪门课出了问题。"""
+def solve(course_sections: dict[str, list[dict]], p: Prefs, top: int = 5,
+          lang: str = "zh") -> tuple[list[Schedule], dict[str, str]]:
+    """返回 (排好序的课表, 排不进的原因)。原因按课号给，方便页面告诉用户哪门课出了问题。
+    lang 只影响原因和说明文字的语言（zh / en），不影响排课结果。"""
+    zh = lang == "zh"
     problems: dict[str, str] = {}
     options: list[tuple[str, list[list[dict]]]] = []
     for code, secs in course_sections.items():
         if not secs:
-            problems[code] = "这学期没有开课数据"
+            problems[code] = "这学期没有开课数据" if zh else "No section data this term"
             continue
         b = bundles(secs, p)
         if not b:
-            problems[code] = "所有班级都不满足你的时间或教授要求"
+            problems[code] = ("所有班级都不满足你的时间或教授要求" if zh
+                              else "No section fits your time or instructor limits")
             continue
         options.append((code, b))
     if problems:
@@ -154,7 +160,7 @@ def solve(course_sections: dict[str, list[dict]], p: Prefs, top: int = 5) -> tup
         if nodes > MAX_NODES:
             return
         if i == len(options):
-            score, days, reasons = _score(picks, p)
+            score, days, reasons = _score(picks, p, lang)
             found.append(Schedule(dict(picks), score, days, reasons))
             return
         code, bs = options[i]
@@ -168,6 +174,7 @@ def solve(course_sections: dict[str, list[dict]], p: Prefs, top: int = 5) -> tup
 
     dfs(0, {}, [])
     if not found:
-        return [], {"_": "这些课两两之间总有时间冲突，排不出不冲突的课表"}
+        return [], {"_": "这些课两两之间总有时间冲突，排不出不冲突的课表" if zh
+                    else "These courses always have a time conflict. No conflict-free schedule exists."}
     found.sort(key=lambda s: -s.score)
     return found[:top], {}

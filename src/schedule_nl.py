@@ -23,7 +23,12 @@ DAY_WORDS = {
     "R": ["周四", "星期四", "礼拜四", "thursday", "thu"],
     "F": ["周五", "星期五", "礼拜五", "friday", "fri"],
 }
-OFF_WORDS = ["不上课", "没课", "空出", "不要课", "off", "free", "no class"]
+OFF_WORDS = ["不上课", "没课", "空出", "不要课", "off", "free", "no class", "no ", "nothing", "without", "avoid"]
+# 英文时间短语。"nothing before 10am" 是最早时间，"nothing after 5pm" 是最晚时间，
+# 不能只看 before / after 这个词，所以先认这些带否定的说法。
+_T = r"(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)"
+_EN_LATE_NEG = rf"(?:nothing|no class(?:es)?)\s+after\s*{_T}"
+_EN_EARLY_NEG = rf"(?:nothing|no class(?:es)?)\s+before\s*{_T}"
 
 PROMPT = """Extract course-schedule preferences from the student's request. Reply with JSON only:
 {"want_instructors": [last names the student wants], "avoid_instructors": [last names to avoid],
@@ -52,15 +57,17 @@ def parse_rules(text: str) -> tuple[list[str], Prefs]:
     # 按标点切成小句，同一小句里既有星期又有"不上课"才算
     for clause in re.split(r"[，,。.;；!！?？\n]", low):
         for d, words in DAY_WORDS.items():
-            if any(re.search(rf"(?<![a-z]){w}(?![a-z])" if w.isascii() else w, clause) for w in words) \
+            if any(re.search(rf"(?<![a-z]){w}s?(?![a-z])" if w.isascii() else w, clause) for w in words) \
                     and any(o in clause for o in OFF_WORDS):
                 p.days_off.add(d)
-    m = re.search(r"(\d{1,2}(?:[:：点]\d{0,2})?\s*(?:am|pm|半)?)\s*(?:点)?\s*(?:以后|之后|后)", low) or \
-        re.search(r"(?:after|not before|no earlier than)\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)", low)
+    late_neg, early_neg = re.search(_EN_LATE_NEG, low), re.search(_EN_EARLY_NEG, low)
+    rest = re.sub(_EN_EARLY_NEG, " ", re.sub(_EN_LATE_NEG, " ", low))  # 去掉已认出的，免得 before/after 再被误认
+    m = early_neg or re.search(r"(\d{1,2}(?:[:：点]\d{0,2})?\s*(?:am|pm|半)?)\s*(?:点)?\s*(?:以后|之后|后)", rest) or \
+        re.search(rf"(?:after|not before|no earlier than|start at)\s*{_T}", rest)
     if m:
         p.earliest = _hour(m.group(1))
-    m = re.search(r"(\d{1,2}(?:[:：点]\d{0,2})?\s*(?:am|pm|半)?)\s*(?:点)?\s*(?:以前|之前|前)", low) or \
-        re.search(r"(?:before|no later than|end by)\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)", low)
+    m = late_neg or re.search(r"(\d{1,2}(?:[:：点]\d{0,2})?\s*(?:am|pm|半)?)\s*(?:点)?\s*(?:以前|之前|前)", rest) or \
+        re.search(rf"(?:before|no later than|end by|done by)\s*{_T}", rest)
     if m:
         p.latest = _hour(m.group(1))
     return list(dict.fromkeys(courses)), p

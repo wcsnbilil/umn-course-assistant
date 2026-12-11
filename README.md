@@ -44,7 +44,7 @@ All wrong answers were cases where the assistant could not find the information 
 - **Privacy:** It only counts how many questions are asked per day. It does not store questions or personal information.
 - **Rate My Professors and Gopher Grades:** Links only. No data is copied from these sites.
 - **Quality checks:** 66 automated tests.
-- **Interface language:** The website menus are in Chinese. Questions can be asked in English or Chinese, and it answers in the same language.
+- **Interface language:** English and Chinese. It follows your browser language, and you can switch in the sidebar. Add `?lang=zh` or `?lang=en` to a link to pick one. Questions can be asked in either language, and it answers in the same language.
 
 ## Skills shown
 
