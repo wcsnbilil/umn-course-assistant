@@ -25,13 +25,16 @@ from src.answer import answer, clean_text, retriever  # noqa: E402
 from src.llm import USAGE, settings  # noqa: E402
 from src.retrieval import MODES  # noqa: E402
 
-QUESTIONS = ROOT / "eval" / "questions.jsonl"
+# dev：100 题，路由、切块、阈值都按它调过，分数偏乐观。
+# heldout：32 题，改代码前冻结，只用来测，不按它调。结果单独放在 results/heldout/。
+QUESTION_SETS = {"dev": ROOT / "eval" / "questions.jsonl", "heldout": ROOT / "eval" / "heldout.jsonl"}
 RESULTS = ROOT / "results"
 IDK_WORDS = ("不知道", "don't know", "do not know")
 
 
-def load_questions() -> list[dict]:
-    return [json.loads(ln) for ln in QUESTIONS.read_text(encoding="utf-8").splitlines() if ln.strip()]
+def load_questions(name: str = "dev") -> list[dict]:
+    path = QUESTION_SETS[name]
+    return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
 
 
 def retrieval_hit(q: dict, sources: list[dict]) -> bool | None:
@@ -46,6 +49,12 @@ def answer_correct(q: dict, text: str) -> bool:
     low = clean_text(text).lower()
     if q["type"] == "unanswerable":
         return any(w in low for w in IDK_WORDS)
+    # 问"能不能选某门课"时只看以这门课开头的那一行。以前整段一起看，
+    # 答案里另一门课的 "Yes" 会让本来答 "Not yet" 的题也判成对。
+    if q["type"] == "eligible" and q["gold_courses"]:
+        lines = [ln for ln in low.splitlines() if ln.startswith(q["gold_courses"][0].lower())]
+        if lines:
+            low = lines[0]
     # 关键词里的 "|" 表示几种写法都算，例如 "six|6"
     needed = q["gold_courses"] + q["gold_answer_keywords"]
     return all(any(alt.lower() in low for alt in w.split("|")) for w in needed)
@@ -136,13 +145,13 @@ def write_summary() -> None:
             f"{pct(d.get('refusal_accuracy_mean'))} | {pct(d.get('false_refusal_rate_mean'))} | {d['model']} | {d['time']} |"
         )
     lines += ["", "## 按题型的答案正确率（均值）", "", "| 模型 | 模式 | " + " | ".join(
-        ["prereq", "eligible", "requirement", "description", "unanswerable"]) + " |", "|---" * 7 + "|"]
+        ["prereq", "eligible", "section", "requirement", "description", "unanswerable"]) + " |", "|---" * 8 + "|"]
     for key in keys:
         if True:
             bt = latest[key]["accuracy_by_type_mean"]
             lines.append(f"| {key[0]} | {key[1]} | " + " | ".join(
                 f"{bt[t]:.0%}" if t in bt else "—"
-                for t in ["prereq", "eligible", "requirement", "description", "unanswerable"]) + " |")
+                for t in ["prereq", "eligible", "section", "requirement", "description", "unanswerable"]) + " |")
     (RESULTS / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -150,9 +159,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=MODES, default="hybrid_rerank")
     ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--set", choices=list(QUESTION_SETS), default="dev")
     args = ap.parse_args()
 
-    questions = load_questions()
+    questions = load_questions(args.set)
     runs = []
     for i in range(args.runs):
         print(f"第 {i + 1}/{args.runs} 次 ...")
@@ -167,7 +177,7 @@ def main() -> None:
     types = runs[0]["accuracy_by_type"].keys()
     now = datetime.now()
     result = {
-        "mode": args.mode, "runs": args.runs, "n_questions": len(questions), "model": settings()[2],
+        "set": args.set, "mode": args.mode, "runs": args.runs, "n_questions": len(questions), "model": settings()[2],
         "time": now.strftime("%Y-%m-%d %H:%M"),
         "retrieval_hit_rate_mean": hit_mean, "retrieval_hit_rate_std": hit_std,
         "pure_retrieval_hit_rate_mean": pure_mean,
@@ -180,11 +190,13 @@ def main() -> None:
         "note": "检索是确定性的，多次运行命中率相同；正确率差异来自 LLM 生成。",
         "per_run": runs,
     }
-    RESULTS.mkdir(exist_ok=True)
+    out_dir = RESULTS if args.set == "dev" else RESULTS / args.set
+    out_dir.mkdir(parents=True, exist_ok=True)
     slug = settings()[2].replace("/", "-").replace(":", "-")
-    out = RESULTS / f"{now:%Y%m%d-%H%M%S}_{args.mode}_{slug}.json"
+    out = out_dir / f"{now:%Y%m%d-%H%M%S}_{args.mode}_{slug}.json"
     out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
-    write_summary()
+    if args.set == "dev":
+        write_summary()
     hit_s = "—" if hit_mean is None else f"{hit_mean:.1%} ± {hit_std:.1%}"
     print(f"\n{args.mode}: 检索命中率 {hit_s}（检索是确定性的，{args.runs} 次相同） | 答案正确率 {acc_mean:.1%} ± {acc_std:.1%}")
     print(f"写入 {out} 和 results/summary.md")

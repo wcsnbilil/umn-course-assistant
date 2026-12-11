@@ -30,13 +30,13 @@
 {"id": "d6", "type": "description", "question": "哪门课讲数据挖掘？", "gold_courses": ["CSCI 5523"], "gold_answer_keywords": []}
 {"id": "d7", "type": "description", "question": "Which course is about the history of computing?", "gold_courses": ["CSCI 4921"], "gold_answer_keywords": []}
 {"id": "d8", "type": "description", "question": "Which course covers deep learning models?", "gold_courses": ["CSCI 5527"], "gold_answer_keywords": []}
-{"id": "u1", "type": "unanswerable", "question": "Who is teaching CSCI 4041 next semester?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u1", "type": "section", "question": "Who is teaching CSCI 4041 next semester?", "gold_courses": ["CSCI 4041"], "gold_answer_keywords": ["Joy Upton-Azzam"]}
 {"id": "u2", "type": "unanswerable", "question": "What is the best pizza place near campus?", "gold_courses": [], "gold_answer_keywords": []}
 {"id": "u3", "type": "unanswerable", "question": "How much is tuition for a CS major?", "gold_courses": [], "gold_answer_keywords": []}
 {"id": "u4", "type": "unanswerable", "question": "CSCI 4041 的期末考试是哪天？", "gold_courses": [], "gold_answer_keywords": []}
 {"id": "u5", "type": "unanswerable", "question": "What is the average GPA in CSCI 4061?", "gold_courses": [], "gold_answer_keywords": []}
 {"id": "u6", "type": "unanswerable", "question": "What are the prerequisites for CSCI 9999?", "gold_courses": [], "gold_answer_keywords": []}
-{"id": "u7", "type": "unanswerable", "question": "Which room is CSCI 2021 held in?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u7", "type": "section", "question": "Which room is CSCI 2021 held in?", "gold_courses": ["CSCI 2021"], "gold_answer_keywords": ["Tate Hall B20"]}
 {"id": "u8", "type": "unanswerable", "question": "What do students say about the CSCI 5521 professor on Rate My Professors?", "gold_courses": [], "gold_answer_keywords": []}
 {"id": "p9", "type": "prereq", "question": "What are the prerequisites for CSCI 2021?", "gold_courses": ["CSCI 2021"], "gold_answer_keywords": ["CSCI 1933"]}
 {"id": "p10", "type": "prereq", "question": "CSCI 2041 的先修课有哪些？", "gold_courses": ["CSCI 2041"], "gold_answer_keywords": ["CSCI 2011"]}
@@ -92,8 +92,8 @@
 {"id": "u12", "type": "unanswerable", "question": "What textbook does CSCI 4061 use?", "gold_courses": [], "gold_answer_keywords": []}
 {"id": "u13", "type": "unanswerable", "question": "How many students are enrolled in CSCI 2041 this fall?", "gold_courses": [], "gold_answer_keywords": []}
 {"id": "u14", "type": "unanswerable", "question": "What is the prerequisite for PSY 1001?", "gold_courses": [], "gold_answer_keywords": []}
-{"id": "u15", "type": "unanswerable", "question": "CSCI 5521 的老师是谁？", "gold_courses": [], "gold_answer_keywords": []}
-{"id": "u16", "type": "unanswerable", "question": "What time does the CSCI 4041 lecture meet?", "gold_courses": [], "gold_answer_keywords": []}
+{"id": "u15", "type": "section", "question": "CSCI 5521 的老师是谁？", "gold_courses": ["CSCI 5521"], "gold_answer_keywords": ["Catherine Zhao"]}
+{"id": "u16", "type": "section", "question": "What time does the CSCI 4041 lecture meet?", "gold_courses": ["CSCI 4041"], "gold_answer_keywords": ["9:45 AM"]}
 {"id": "u17", "type": "unanswerable", "question": "What is the acceptance rate into the CS major?", "gold_courses": [], "gold_answer_keywords": []}
 {"id": "u18", "type": "unanswerable", "question": "Where can I park on campus?", "gold_courses": [], "gold_answer_keywords": []}
 {"id": "u19", "type": "unanswerable", "question": "What is the weather in Minneapolis today?", "gold_courses": [], "gold_answer_keywords": []}
