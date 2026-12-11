@@ -254,7 +254,7 @@ src/
 scripts/             抓取、建库、建索引、评测
 eval/                评测题
 results/             评测结果（最新一轮在根目录，旧轮次在 v1-v5）
-tests/               单元测试（68 个）
+tests/               单元测试（66 个）
 app.py               Streamlit 页面
 api.py               FastAPI 接口
 ```

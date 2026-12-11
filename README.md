@@ -43,7 +43,7 @@ All wrong answers were cases where the assistant could not find the information 
 - **Data:** Public UMN data only. No logins. It follows each site's rules for automated access and waits at least 2 seconds between page requests.
 - **Privacy:** It only counts how many questions are asked per day. It does not store questions or personal information.
 - **Rate My Professors and Gopher Grades:** Links only. No data is copied from these sites.
-- **Quality checks:** 68 automated tests.
+- **Quality checks:** 66 automated tests.
 - **Interface language:** English and Chinese. It follows your browser language, and you can switch in the sidebar. Add `?lang=zh` or `?lang=en` to a link to pick one. Questions can be asked in either language, and it answers in the same language.
 
 ## Skills shown
@@ -187,6 +187,6 @@ src/            Router, prerequisite parser, search, LLM client, scheduler
 scripts/        Scraping, database and index building, evaluation
 eval/           100 test questions
 results/        Evaluation results (latest at top level, older rounds in v1-v5)
-tests/          68 unit tests
+tests/          66 unit tests
 data/           courses.db, search index, sections.json
 ```
