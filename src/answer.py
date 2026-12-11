@@ -20,7 +20,12 @@ from src.router import OTHER_TERM_RE, Route, route
 
 # 检索最高的余弦相似度低于这个值，就认为知识库里没有相关内容。由 eval 里的 unanswerable 题调出来。
 MIN_VEC_SCORE = 0.60
-IDK = "我不知道。课程目录和专业要求页里没有找到能回答这个问题的内容。"
+IDK = ("我不知道。课程目录和专业要求页里没有找到能回答这个问题的内容。\n\n"
+       "我能回答：某门课的先修、修完哪些课能选什么、Spring 2027 谁教 / 几点上、"
+       "某个主题有哪些课、CS 专业要求。")
+IDK_EN = ("I don't know. I found nothing in the course catalog or the CS requirement pages that answers this.\n\n"
+          "I can answer: prerequisites of a course, what you can take after some courses, "
+          "who teaches a course and when (Spring 2027), which courses cover a topic, and CS degree requirements.")
 MAX_LIST = 40  # eligible 每组最多列多少门，避免上下文太长
 MAX_SECTIONS = 8  # 一门课最多列几个班（讲课在前）
 
@@ -210,6 +215,28 @@ def _section_answer(question: str, r: Route) -> Answer | None:
     return Answer("\n".join(lines), ctx.sources, r)
 
 
+TRANSLATE_PROMPT = ("Translate this question about university courses into English. "
+                    "Keep course codes like CSCI 4041 exactly. Output only the translation.")
+
+
+def search_query(question: str) -> str:
+    """中文问题先让 LLM 翻成英文再检索。
+
+    向量模型 bge-small-en 和 BM25 分词都只懂英文：中文问题的相似度几乎都低于 0.60，
+    还没到 LLM 就答"我不知道"。网站界面是中文，这其实是最常见的用法。
+    换多语言向量模型要 220 MB 以上，免费云主机内存不够，所以多花一次 LLM 调用来翻译。
+    翻译失败就用原文，不影响其他功能。
+    """
+    if not _is_chinese(question):
+        return question
+    try:
+        text = clean_text(chat([{"role": "system", "content": TRANSLATE_PROMPT},
+                                {"role": "user", "content": question}]))
+    except Exception:
+        return question
+    return text if text and not _is_chinese(text) else question
+
+
 _retriever = None
 
 
@@ -256,11 +283,11 @@ def answer(question: str, mode: str = "hybrid") -> Answer:
         if a is not None:
             return a
     if ctx is None:  # search，或者结构化查询没查到课
-        ctx, _ = _search_context(question, mode, r.courses)
+        ctx, _ = _search_context(search_query(question), mode, r.courses)
         if r.intent != "search":
             r = Route("search", r.courses)
     if ctx is None:
-        return Answer(IDK, [], r, used_llm=False)
+        return Answer(IDK if _is_chinese(question) else IDK_EN, [], r, used_llm=False)
     # 语言由代码判断后直接告诉模型。只写"用问题的语言"时，gpt-oss-20b 会把一些英文问题答成中文。
     lang = "用中文回答。" if _is_chinese(question) else "Answer in English."
     messages = [

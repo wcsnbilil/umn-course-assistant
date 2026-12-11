@@ -74,3 +74,32 @@ def test_section_answer_from_schedule_data(monkeypatch):
     assert "Prof One" in a.text
     # 问别的学期：不拿这学期的数据硬答
     assert "don't know" in answer_mod.answer("Who teaches CSCI 4041 in fall 2027?").text
+
+
+def test_chinese_open_question_is_translated_before_search(monkeypatch):
+    seen = {}
+
+    def fake_chat(messages, **kw):
+        if "Translate" in messages[0]["content"]:
+            return "Which course teaches machine learning?"
+        return "CSCI 5521 [1]"
+
+    def fake_search(question, mode, codes, k=5):
+        seen["q"] = question
+        ctx = answer_mod._Context()
+        ctx.add("CSCI 5521 ML", "https://example/5521", "machine learning")
+        return ctx, []
+
+    monkeypatch.setattr(answer_mod, "chat", fake_chat)
+    monkeypatch.setattr(answer_mod, "_search_context", fake_search)
+    a = answer_mod.answer("哪门课讲机器学习？")
+    assert seen["q"] == "Which course teaches machine learning?" and a.used_llm
+
+
+def test_translation_failure_falls_back_to_original(monkeypatch):
+    def broken(*a, **k):
+        raise RuntimeError("down")
+
+    monkeypatch.setattr(answer_mod, "chat", broken)
+    assert answer_mod.search_query("哪门课讲机器学习？") == "哪门课讲机器学习？"
+    assert answer_mod.search_query("Which course?") == "Which course?"
