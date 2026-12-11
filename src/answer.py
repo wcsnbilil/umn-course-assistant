@@ -11,17 +11,18 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from src import structured
+from src import sections, structured
 from src.config import CATALOG_BASE
 from src.llm import chat
 from src.prereq_parser import evaluate
 from src.retrieval import course_doc_text
-from src.router import Route, route
+from src.router import OTHER_TERM_RE, Route, route
 
 # 检索最高的余弦相似度低于这个值，就认为知识库里没有相关内容。由 eval 里的 unanswerable 题调出来。
 MIN_VEC_SCORE = 0.60
 IDK = "我不知道。课程目录和专业要求页里没有找到能回答这个问题的内容。"
 MAX_LIST = 40  # eligible 每组最多列多少门，避免上下文太长
+MAX_SECTIONS = 8  # 一门课最多列几个班（讲课在前）
 
 SYSTEM_PROMPT = """You are a course-planning assistant for University of Minnesota Twin Cities students.
 Rules:
@@ -70,35 +71,43 @@ def _course_title(c: dict) -> str:
 
 
 def _prereq_answer(question: str, r: Route) -> Answer | None:
-    """先修：直接用代码模板回答，不经过 LLM。
+    """先修：直接用代码模板回答，不经过 LLM。问题里有几门课就列几门（最多 3 门）。
 
     第一版让 LLM 组织语言，评测里 7B 模型经常只回答 "CSCI 4041 [1]"，不说是哪门课的先修。
     先修本来就是查表 + 解析的确定结果，和"能不能选"一样交给代码写，更可靠也更快。
     """
-    p = structured.get_prereqs(r.courses[0])
-    if p is None:
-        return None
     zh = _is_chinese(question)
     ctx = _Context()
-    n = ctx.add(f"{p['code']} {p['title']}", p["url"], "")
-    concurrent = bool(re.search(r"concurrent|coreq", p["text"], re.IGNORECASE))
-    if not p["text"]:
-        text = (f"{p['code']} {p['title']}：目录里没有写先修要求 [{n}]。" if zh
-                else f"{p['code']} {p['title']}: the catalog lists no prerequisite [{n}].")
-        return Answer(text, ctx.sources, r)
-    if zh:
-        lines = [f"{p['code']} {p['title']} 的先修要求 [{n}]：",
-                 f"- 目录原文：{p['text']}",
-                 f"- 整理后：{p['readable']}"]
-        if concurrent:
-            lines.append("- 目录注明部分课程可以同时修读。")
-    else:
-        lines = [f"Prerequisites for {p['code']} {p['title']} [{n}]:",
-                 f"- Catalog text: {p['text']}",
-                 f"- Structured: {p['readable']}"]
-        if concurrent:
-            lines.append("- The catalog allows taking some of these at the same time (co-requisite).")
-    return Answer("\n".join(lines), ctx.sources, r)
+    blocks: list[str] = []
+    for code in r.courses[:3]:
+        p = structured.get_prereqs(code)
+        if p is None:
+            continue
+        n = ctx.add(f"{p['code']} {p['title']}", p["url"], "")
+        if not p["text"]:
+            blocks.append(f"{p['code']} {p['title']}：目录里没有写先修要求 [{n}]。" if zh
+                          else f"{p['code']} {p['title']}: the catalog lists no prerequisite [{n}].")
+            continue
+        if zh:
+            lines = [f"{p['code']} {p['title']} 的先修要求 [{n}]：",
+                     f"- 目录原文：{p['text']}",
+                     f"- 整理后：{p['readable']}"]
+            if _concurrent(p["text"]):
+                lines.append("- 目录注明部分课程可以同时修读。")
+        else:
+            lines = [f"Prerequisites for {p['code']} {p['title']} [{n}]:",
+                     f"- Catalog text: {p['text']}",
+                     f"- Structured: {p['readable']}"]
+            if _concurrent(p["text"]):
+                lines.append("- The catalog allows taking some of these at the same time (co-requisite).")
+        blocks.append("\n".join(lines))
+    if not blocks:
+        return None
+    return Answer("\n\n".join(blocks), ctx.sources, r)
+
+
+def _concurrent(prereq_text: str) -> bool:
+    return bool(re.search(r"concurrent|coreq", prereq_text or "", re.IGNORECASE))
 
 
 def _is_chinese(text: str) -> bool:
@@ -129,6 +138,10 @@ def _eligible_answer(question: str, r: Route) -> Answer | None:
                 lines.append(f"{p['code']}：{w[0]} [{n}]。先修原文：{p['text'] or '无'}")
             else:
                 lines.append(f"{p['code']}: {w[1]} [{n}]. Official prerequisite: {p['text'] or 'none listed'}")
+            # 共修课当成先修课判断（保守）。答"还不能选"时要说清楚，有些课可以同时修。
+            if _concurrent(p["text"]) and evaluate(p["tree"], done) is not True:
+                lines.append("  注意：目录写明部分课程可以同时修读，所以同一学期一起选也可能可以。" if zh
+                             else "  Note: the catalog says some of these can be taken at the same time (co-requisite).")
         if not ctx.sources:
             return None
         return Answer("\n".join(lines), ctx.sources, r)
@@ -155,6 +168,45 @@ def _eligible_answer(question: str, r: Route) -> Answer | None:
     lines.append("")
     lines.append(f"不能选的有 {len(groups['not_eligible'])} 门，没有列出。" if zh
                  else f"{len(groups['not_eligible'])} courses are not yet available (not listed).")
+    return Answer("\n".join(lines), ctx.sources, r)
+
+
+def _section_answer(question: str, r: Route) -> Answer | None:
+    """这学期谁教、几点、在哪：直接查 data/sections.json，不经过 LLM。
+
+    以前这类问题在评测里算"资料里没有"，但网站的排课和教授页明明有这份数据，聊天却说不知道。
+    数据只有一个学期，问到别的学期就说不知道，不拿这学期的数据硬答。
+    """
+    term = sections.term_name()
+    if not term:
+        return None
+    zh = _is_chinese(question)
+    if OTHER_TERM_RE.search(question):
+        return Answer(f"我不知道。我只有 {term} 的开课数据。" if zh
+                      else f"I don't know. I only have class times for {term}.", [], r)
+    ctx = _Context()
+    lines: list[str] = []
+    for code in r.courses[:3]:
+        c = structured.get_course(code)
+        if c is None:
+            continue
+        n = ctx.add(_course_title(c), c["url"], "")
+        secs = sorted(sections.for_course(c["code"]), key=lambda s: (s["component"] != "LEC", s["number"]))
+        if not secs:
+            lines.append(f"{c['code']}：{term} 没有开课记录 [{n}]。" if zh
+                         else f"{c['code']}: not offered in {term} [{n}].")
+            continue
+        lines.append(f"{c['code']} {c['title']}，{term} [{n}]：" if zh else f"{c['code']} {c['title']}, {term} [{n}]:")
+        for s in secs[:MAX_SECTIONS]:
+            when = "; ".join(sections.meeting_text(m) for m in s["meetings"]) or "TBA"
+            where = "; ".join(m.get("location") or "" for m in s["meetings"]).strip("; ")
+            who = ", ".join(s["instructors"]) or "TBA"
+            lines.append(f"- {s['number']} {s['component']}: {when} · {where or 'TBA'} · {who}")
+        if len(secs) > MAX_SECTIONS:
+            lines.append(f"- ……还有 {len(secs) - MAX_SECTIONS} 个班，见课程详情页" if zh
+                         else f"- ... and {len(secs) - MAX_SECTIONS} more sections (see the course page)")
+    if not ctx.sources:
+        return None
     return Answer("\n".join(lines), ctx.sources, r)
 
 
@@ -197,6 +249,10 @@ def answer(question: str, mode: str = "hybrid") -> Answer:
             return a
     if r.intent == "prereq":
         a = _prereq_answer(question, r)
+        if a is not None:
+            return a
+    if r.intent == "section":
+        a = _section_answer(question, r)
         if a is not None:
             return a
     if ctx is None:  # search，或者结构化查询没查到课
